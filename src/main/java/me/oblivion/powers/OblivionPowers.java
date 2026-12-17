@@ -12,15 +12,16 @@ public final class OblivionPowers extends JavaPlugin {
     public void onEnable() {
         instance = this;
 
-        // Save default config
         saveDefaultConfig();
 
-        // Initialize Config
         this.configManager = new ConfigManager(this);
         this.configManager.load();
 
-        getLogger().info("OblivionPowers has been enabled successfully!");
-        getLogger().info("Version: " + getDescription().getVersion());
+        getLogger().info("=================================");
+        getLogger().info("  OblivionPowers Enabled");
+        getLogger().info("  Version: " + getDescription().getVersion());
+        getLogger().info("  Phase 2: Items System Ready");
+        getLogger().info("=================================");
     }
 
     @Override
