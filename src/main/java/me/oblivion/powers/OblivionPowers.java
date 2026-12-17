@@ -2,30 +2,37 @@ package me.oblivion.powers;
 
 import me.oblivion.powers.config.ConfigManager;
 import me.oblivion.powers.data.PlayerDataManager;
+import me.oblivion.powers.task.TaskManager;
 import org.bukkit.plugin.java.JavaPlugin;
 
 public final class OblivionPowers extends JavaPlugin {
 
     private static OblivionPowers instance;
+
     private ConfigManager configManager;
     private PlayerDataManager playerDataManager;
+    private TaskManager taskManager;
 
     @Override
     public void onEnable() {
         instance = this;
 
+        // Config
         saveDefaultConfig();
-
         this.configManager = new ConfigManager(this);
         this.configManager.load();
 
+        // Player Data
         this.playerDataManager = new PlayerDataManager(this);
         this.playerDataManager.loadOnlinePlayers();
+
+        // Task System
+        this.taskManager = new TaskManager(this);
 
         getLogger().info("=================================");
         getLogger().info("  OblivionPowers Enabled");
         getLogger().info("  Version: " + getDescription().getVersion());
-        getLogger().info("  Phase 3: Data System Ready");
+        getLogger().info("  Phase 4: Task System Ready");
         getLogger().info("=================================");
     }
 
@@ -48,14 +55,8 @@ public final class OblivionPowers extends JavaPlugin {
     public PlayerDataManager getPlayerDataManager() {
         return playerDataManager;
     }
-}
 
-private TaskManager taskManager;
-
-// onEnable me:
-this.taskManager = new TaskManager(this);
-
-// Getter:
-public TaskManager getTaskManager() {
-    return taskManager;
+    public TaskManager getTaskManager() {
+        return taskManager;
+    }
 }
