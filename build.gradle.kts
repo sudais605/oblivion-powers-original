@@ -1,6 +1,5 @@
 plugins {
     java
-    id("com.github.johnrengelman.shadow") version "8.1.1"
 }
 
 group = "me.oblivion.powers"
@@ -27,13 +26,8 @@ tasks {
         }
     }
 
-    shadowJar {
-        archiveClassifier.set("")
+    jar {
         archiveFileName.set("OblivionPowers-${version}.jar")
-    }
-
-    build {
-        dependsOn(shadowJar)
     }
 
     compileJava {
