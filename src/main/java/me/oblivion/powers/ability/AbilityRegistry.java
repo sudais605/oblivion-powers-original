@@ -1,7 +1,9 @@
 package me.oblivion.powers.ability;
 
 import me.oblivion.powers.OblivionPowers;
-import me.oblivion.powers.ability.impl.*;
+import me.oblivion.powers.ability.impl.AutoCritical;
+import me.oblivion.powers.ability.impl.CosmicImpact;
+import me.oblivion.powers.ability.impl.Dash;
 import me.oblivion.powers.oblivion.OblivionType;
 
 import java.util.*;
@@ -12,55 +14,12 @@ public class AbilityRegistry {
     private static final Map<OblivionType, Map<Integer, Ability>> BY_OBLIVION = new EnumMap<>(OblivionType.class);
 
     public static void registerAll(OblivionPowers plugin) {
-        // ===== ASTRA =====
-        register(new CosmicImpact(plugin));
-        register(new DripstoneOrbit(plugin));
-        register(new Starfall(plugin));
+        // Currently implemented abilities only
+        register(new CosmicImpact(plugin));   // Astra 1
+        register(new AutoCritical(plugin));   // Strength 1
+        register(new Dash(plugin));           // Speed 1
 
-        // ===== STRENGTH =====
-        register(new AutoCritical(plugin));
-        register(new WeaponOverdrive(plugin));
-        register(new Berserk(plugin));
-
-        // ===== TIME =====
-        register(new TimeEcho(plugin));
-        register(new TimeFreeze(plugin));
-        register(new TimeReversal(plugin));
-
-        // ===== SPEED =====
-        register(new Dash(plugin));
-        register(new Afterimage(plugin));
-        register(new SonicStrike(plugin));
-
-        // ===== LIGHTNING =====
-        register(new ThunderStrike(plugin));
-        register(new ChainLightning(plugin));
-        register(new ElectricCage(plugin));
-
-        // ===== VOID =====
-        register(new GravityPull(plugin));
-        register(new BlackHole(plugin));
-        register(new VoidCollapse(plugin));
-
-        // ===== FROST =====
-        register(new FrostBolt(plugin));
-        register(new IcePrison(plugin));
-        register(new Blizzard(plugin));
-
-        // ===== NATURE =====
-        register(new NatureRoots(plugin));
-        register(new Regeneration(plugin));
-        register(new VineWhip(plugin));
-
-        // ===== BLOOD =====
-        register(new BloodMark(plugin));
-        register(new BloodDrain(plugin));
-        register(new BloodBurst(plugin));
-
-        // ===== UNIVERSE =====
-        register(new GalaxyBeam(plugin));
-        register(new MeteorShower(plugin));
-        register(new UniverseRift(plugin));
+        // Baaki abilities next steps me add hongi
     }
 
     private static void register(Ability ability) {
