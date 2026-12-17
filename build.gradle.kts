@@ -16,9 +16,7 @@ repositories {
 }
 
 dependencies {
-    compileOnly("io.papermc.paper:paper-api:1.21.1-R0.1-SNAPSHOT")
-    // Note: We will update to exact 1.21.11 once available in repo.
-    // For now 1.21.1 is the closest stable. We will adjust if needed.
+    compileOnly("io.papermc.paper:paper-api:1.21.11-R0.1-SNAPSHOT")
 }
 
 tasks {
