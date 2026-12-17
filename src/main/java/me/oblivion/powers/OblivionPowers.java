@@ -49,3 +49,13 @@ public final class OblivionPowers extends JavaPlugin {
         return playerDataManager;
     }
 }
+
+private TaskManager taskManager;
+
+// onEnable me:
+this.taskManager = new TaskManager(this);
+
+// Getter:
+public TaskManager getTaskManager() {
+    return taskManager;
+}
