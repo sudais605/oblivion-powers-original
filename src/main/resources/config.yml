@@ -1,0 +1,31 @@
+# OblivionPowers Configuration
+
+settings:
+  max-players-per-oblivion: 1          # Hard limit - only one Oblivion per player
+  ceremony-already-done: false         # Will be set to true after first /oblivionadmin start
+  durability-loss-per-death: 10        # %
+  max-deaths-before-broken: 10
+  actionbar-cooldown: true
+
+oblivion-items:
+  astra: AMETHYST_SHARD
+  strength: NETHERITE_SCRAP
+  time: CLOCK
+  lightning: BREEZE_ROD
+  speed: FEATHER
+  void: ECHO_SHARD
+  frost: BLUE_ICE
+  nature: MOSS_BLOCK
+  blood: PHANTOM_MEMBRANE
+  universe: HEART_OF_THE_SEA
+
+special-items:
+  upgrader: NETHER_STAR
+  repairer: AMETHYST_SHARD
+  reroller: NETHER_STAR                 # You can change this
+
+messages:
+  prefix: "<gradient:#AA00FF:#FF00AA>[Oblivion]</gradient> "
+  no-permission: "<red>You don't have permission."
+  ceremony-already-done: "<red>Ceremony has already done."
+  # We will add many more later
