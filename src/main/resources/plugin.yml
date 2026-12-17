@@ -1,0 +1,30 @@
+name: OblivionPowers
+version: '${version}'
+main: me.oblivion.powers.OblivionPowers
+api-version: '1.21'
+authors: [YourName]
+description: Professional custom SMP Oblivion Powers plugin
+website: https://github.com/YourUsername/OblivionPowers
+
+commands:
+  oblivions:
+    description: Open Oblivions information GUI
+    usage: /oblivions
+  obliviontasks:
+    description: Open your Oblivion tasks GUI
+    usage: /obliviontasks
+  trust:
+    description: Manage trusted players
+    usage: /trust <add|remove|list> [player]
+  oblivionadmin:
+    description: Admin commands for OblivionPowers
+    usage: /oblivionadmin <subcommand>
+    permission: oblivion.admin
+
+permissions:
+  oblivion.admin:
+    description: Access to all admin commands
+    default: op
+  oblivion.use:
+    description: Allows using Oblivion abilities
+    default: true
