@@ -14,7 +14,10 @@ public final class OblivionPowers extends JavaPlugin {
     private TaskManager taskManager;
 
     @Override
-    public void onEnable() {
+    public void onEnable() // Commands
+AdminCommand adminCommand = new AdminCommand(this);
+getCommand("oblivionadmin").setExecutor(adminCommand);
+getCommand("oblivionadmin").setTabCompleter(adminCommand); {
         instance = this;
 
         // Config
@@ -60,3 +63,5 @@ public final class OblivionPowers extends JavaPlugin {
         return taskManager;
     }
 }
+
+    import me.oblivion.powers.command.AdminCommand;
