@@ -1,74 +1,67 @@
-package me.oblivion.powers;
+package me.oblivion.powers.ability;
 
-import me.oblivion.powers.ability.AbilityListener;
-import me.oblivion.powers.ability.AbilityRegistry;
-import me.oblivion.powers.command.AdminCommand;
-import me.oblivion.powers.config.ConfigManager;
-import me.oblivion.powers.data.PlayerDataManager;
-import me.oblivion.powers.task.TaskManager;
-import org.bukkit.plugin.java.JavaPlugin;
+import me.oblivion.powers.OblivionPowers;
+import me.oblivion.powers.ability.impl.*;
+import me.oblivion.powers.oblivion.OblivionType;
 
-public final class OblivionPowers extends JavaPlugin {
+import java.util.*;
 
-    private static OblivionPowers instance;
+public class AbilityRegistry {
 
-    private ConfigManager configManager;
-    private PlayerDataManager playerDataManager;
-    private TaskManager taskManager;
+    private static final Map<String, Ability> BY_ID = new HashMap<>();
+    private static final Map<OblivionType, Map<Integer, Ability>> BY_OBLIVION = new EnumMap<>(OblivionType.class);
 
-    @Override
-    public void onEnable() {
-        instance = this;
+    public static void registerAll(OblivionPowers plugin) {
+        // ===== ASTRA =====
+        register(new CosmicImpact(plugin));
+        register(new DripstoneOrbit(plugin));
+        register(new Starfall(plugin));
 
-        // Config
-        saveDefaultConfig();
-        this.configManager = new ConfigManager(this);
-        this.configManager.load();
+        // ===== STRENGTH =====
+        register(new AutoCritical(plugin));
+        register(new WeaponOverdrive(plugin));
+        register(new Berserk(plugin));
 
-        // Player Data
-        this.playerDataManager = new PlayerDataManager(this);
-        this.playerDataManager.loadOnlinePlayers();
+        // ===== TIME =====
+        register(new TimeEcho(plugin));
+        register(new TimeFreeze(plugin));
+        register(new TimeReversal(plugin));
 
-        // Task System
-        this.taskManager = new TaskManager(this);
+        // ===== SPEED =====
+        register(new Dash(plugin));
+        register(new Afterimage(plugin));
+        register(new SonicStrike(plugin));
 
-        // Abilities
-        AbilityRegistry.registerAll(this);
-        getServer().getPluginManager().registerEvents(new AbilityListener(this), this);
+        // ===== LIGHTNING =====
+        register(new ThunderStrike(plugin));
+        register(new ChainLightning(plugin));
+        register(new ElectricCage(plugin));
 
-        // Commands
-        AdminCommand adminCommand = new AdminCommand(this);
-        getCommand("oblivionadmin").setExecutor(adminCommand);
-        getCommand("oblivionadmin").setTabCompleter(adminCommand);
+        // ===== VOID =====
+        register(new GravityPull(plugin));
+        register(new BlackHole(plugin));
 
-        getLogger().info("=================================");
-        getLogger().info("  OblivionPowers Enabled");
-        getLogger().info("  Version: " + getDescription().getVersion());
-        getLogger().info("  Admin Commands + Abilities Ready");
-        getLogger().info("=================================");
+        // Baaki abilities next batches me aayengi
     }
 
-    @Override
-    public void onDisable() {
-        if (playerDataManager != null) {
-            playerDataManager.saveAll();
-        }
-        getLogger().info("OblivionPowers has been disabled. All data saved.");
+    private static void register(Ability ability) {
+        BY_ID.put(ability.getId(), ability);
+        BY_OBLIVION
+                .computeIfAbsent(ability.getOblivion(), k -> new HashMap<>())
+                .put(ability.getAbilityNumber(), ability);
     }
 
-    public static OblivionPowers getInstance() {
-        return instance;
+    public static Ability getAbility(String id) {
+        return BY_ID.get(id);
     }
 
-    public ConfigManager getConfigManager() {
-        return configManager;
+    public static Ability getAbility(OblivionType type, int number) {
+        Map<Integer, Ability> map = BY_OBLIVION.get(type);
+        if (map == null) return null;
+        return map.get(number);
     }
 
-    public PlayerDataManager getPlayerDataManager() {
-        return playerDataManager;
-    }
-
-    public TaskManager getTaskManager() {
-        return taskManager;
+    public static Collection<Ability> getAllAbilities() {
+        return BY_ID.values();
     }
 }
