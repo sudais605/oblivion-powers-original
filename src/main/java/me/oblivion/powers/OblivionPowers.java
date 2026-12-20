@@ -1,5 +1,8 @@
 package me.oblivion.powers;
 
+import me.oblivion.powers.ability.AbilityListener;
+import me.oblivion.powers.ability.AbilityRegistry;
+import me.oblivion.powers.command.AdminCommand;
 import me.oblivion.powers.config.ConfigManager;
 import me.oblivion.powers.data.PlayerDataManager;
 import me.oblivion.powers.task.TaskManager;
@@ -14,10 +17,7 @@ public final class OblivionPowers extends JavaPlugin {
     private TaskManager taskManager;
 
     @Override
-    public void onEnable() // Commands
-AdminCommand adminCommand = new AdminCommand(this);
-getCommand("oblivionadmin").setExecutor(adminCommand);
-getCommand("oblivionadmin").setTabCompleter(adminCommand); {
+    public void onEnable() {
         instance = this;
 
         // Config
@@ -32,10 +32,19 @@ getCommand("oblivionadmin").setTabCompleter(adminCommand); {
         // Task System
         this.taskManager = new TaskManager(this);
 
+        // Abilities
+        AbilityRegistry.registerAll(this);
+        getServer().getPluginManager().registerEvents(new AbilityListener(this), this);
+
+        // Commands
+        AdminCommand adminCommand = new AdminCommand(this);
+        getCommand("oblivionadmin").setExecutor(adminCommand);
+        getCommand("oblivionadmin").setTabCompleter(adminCommand);
+
         getLogger().info("=================================");
         getLogger().info("  OblivionPowers Enabled");
         getLogger().info("  Version: " + getDescription().getVersion());
-        getLogger().info("  Phase 4: Task System Ready");
+        getLogger().info("  Admin Commands + Abilities Ready");
         getLogger().info("=================================");
     }
 
@@ -63,5 +72,3 @@ getCommand("oblivionadmin").setTabCompleter(adminCommand); {
         return taskManager;
     }
 }
-
-    import me.oblivion.powers.command.AdminCommand;
