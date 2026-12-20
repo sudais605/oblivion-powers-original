@@ -1,67 +1,68 @@
-package me.oblivion.powers.ability;
+package me.oblivion.powers;
 
-import me.oblivion.powers.OblivionPowers;
-import me.oblivion.powers.ability.impl.*;
-import me.oblivion.powers.oblivion.OblivionType;
+import me.oblivion.powers.ability.AbilityListener;
+import me.oblivion.powers.ability.AbilityRegistry;
+import me.oblivion.powers.command.AdminCommand;
+import me.oblivion.powers.config.ConfigManager;
+import me.oblivion.powers.data.PlayerDataManager;
+import me.oblivion.powers.task.TaskManager;
+import org.bukkit.plugin.java.JavaPlugin;
 
-import java.util.*;
+public final class OblivionPowers extends JavaPlugin {
 
-public class AbilityRegistry {
+    private static OblivionPowers instance;
 
-    private static final Map<String, Ability> BY_ID = new HashMap<>();
-    private static final Map<OblivionType, Map<Integer, Ability>> BY_OBLIVION = new EnumMap<>(OblivionType.class);
+    private ConfigManager configManager;
+    private PlayerDataManager playerDataManager;
+    private TaskManager taskManager;
 
-    public static void registerAll(OblivionPowers plugin) {
-        // ===== ASTRA =====
-        register(new CosmicImpact(plugin));
-        register(new DripstoneOrbit(plugin));
-        register(new Starfall(plugin));
+    @Override
+    public void onEnable() {
+        instance = this;
 
-        // ===== STRENGTH =====
-        register(new AutoCritical(plugin));
-        register(new WeaponOverdrive(plugin));
-        register(new Berserk(plugin));
+        saveDefaultConfig();
+        this.configManager = new ConfigManager(this);
+        this.configManager.load();
 
-        // ===== TIME =====
-        register(new TimeEcho(plugin));
-        register(new TimeFreeze(plugin));
-        register(new TimeReversal(plugin));
+        this.playerDataManager = new PlayerDataManager(this);
+        this.playerDataManager.loadOnlinePlayers();
 
-        // ===== SPEED =====
-        register(new Dash(plugin));
-        register(new Afterimage(plugin));
-        register(new SonicStrike(plugin));
+        this.taskManager = new TaskManager(this);
 
-        // ===== LIGHTNING =====
-        register(new ThunderStrike(plugin));
-        register(new ChainLightning(plugin));
-        register(new ElectricCage(plugin));
+        AbilityRegistry.registerAll(this);
+        getServer().getPluginManager().registerEvents(new AbilityListener(this), this);
 
-        // ===== VOID =====
-        register(new GravityPull(plugin));
-        register(new BlackHole(plugin));
+        AdminCommand adminCommand = new AdminCommand(this);
+        getCommand("oblivionadmin").setExecutor(adminCommand);
+        getCommand("oblivionadmin").setTabCompleter(adminCommand);
 
-        // Baaki abilities next batches me aayengi
+        getLogger().info("=================================");
+        getLogger().info("  OblivionPowers Enabled");
+        getLogger().info("  Version: " + getDescription().getVersion());
+        getLogger().info("=================================");
     }
 
-    private static void register(Ability ability) {
-        BY_ID.put(ability.getId(), ability);
-        BY_OBLIVION
-                .computeIfAbsent(ability.getOblivion(), k -> new HashMap<>())
-                .put(ability.getAbilityNumber(), ability);
+    @Override
+    public void onDisable() {
+        if (playerDataManager != null) {
+            playerDataManager.saveAll();
+        }
+        getLogger().info("OblivionPowers disabled. Data saved.");
     }
 
-    public static Ability getAbility(String id) {
-        return BY_ID.get(id);
+    public static OblivionPowers getInstance() {
+        return instance;
     }
 
-    public static Ability getAbility(OblivionType type, int number) {
-        Map<Integer, Ability> map = BY_OBLIVION.get(type);
-        if (map == null) return null;
-        return map.get(number);
+    public ConfigManager getConfigManager() {
+        return configManager;
     }
 
-    public static Collection<Ability> getAllAbilities() {
-        return BY_ID.values();
+    public PlayerDataManager getPlayerDataManager() {
+        return playerDataManager;
+    }
+
+    public TaskManager getTaskManager() {
+        return taskManager;
     }
 }
