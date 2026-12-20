@@ -34,6 +34,12 @@ public class AbilityRegistry {
 
         // ===== LIGHTNING =====
         register(new ThunderStrike(plugin));
+        register(new ChainLightning(plugin));
+        register(new ElectricCage(plugin));
+
+        // ===== VOID =====
+        register(new GravityPull(plugin));
+        register(new BlackHole(plugin));
 
         // Baaki abilities next batches me aayengi
     }
