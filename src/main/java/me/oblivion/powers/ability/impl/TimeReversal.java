@@ -18,7 +18,7 @@ public class TimeReversal extends AbstractAbility {
 
     @Override
     public void activate(Player player) {
-        double maxHealth = player.getAttribute(Attribute.GENERIC_MAX_HEALTH).getValue();
+        double maxHealth = player.getAttribute(Attribute.MAX_HEALTH).getValue();
         double current = player.getHealth();
         double healAmount = maxHealth * 0.35; // 35% of max health
 
