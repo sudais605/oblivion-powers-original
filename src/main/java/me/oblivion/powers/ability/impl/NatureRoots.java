@@ -4,11 +4,13 @@ import me.oblivion.powers.OblivionPowers;
 import me.oblivion.powers.ability.AbstractAbility;
 import me.oblivion.powers.oblivion.OblivionType;
 import org.bukkit.Location;
+import org.bukkit.Material;
 import org.bukkit.Particle;
 import org.bukkit.Sound;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 import org.bukkit.scheduler.BukkitRunnable;
@@ -40,6 +42,7 @@ public class NatureRoots extends AbstractAbility {
 
         new BukkitRunnable() {
             int ticks = 0;
+
             @Override
             public void run() {
                 if (ticks++ > 60 || !target.isValid()) {
@@ -49,7 +52,7 @@ public class NatureRoots extends AbstractAbility {
                 Location pLoc = target.getLocation().add(0, 0.2, 0);
                 pLoc.getWorld().spawnParticle(Particle.HAPPY_VILLAGER, pLoc, 3, 0.4, 0.1, 0.4, 0);
                 pLoc.getWorld().spawnParticle(Particle.ITEM, pLoc, 2, 0.3, 0.1, 0.3, 0.01,
-                        new org.bukkit.inventory.ItemStack(org.bukkit.Material.OAK_ROOTS));
+                        new ItemStack(Material.HANGING_ROOTS));
             }
         }.runTaskTimer(plugin, 0L, 2L);
 
