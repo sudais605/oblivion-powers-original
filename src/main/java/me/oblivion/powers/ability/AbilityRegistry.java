@@ -12,36 +12,40 @@ public class AbilityRegistry {
     private static final Map<OblivionType, Map<Integer, Ability>> BY_OBLIVION = new EnumMap<>(OblivionType.class);
 
     public static void registerAll(OblivionPowers plugin) {
-        // ===== ASTRA =====
+        // ASTRA
         register(new CosmicImpact(plugin));
         register(new DripstoneOrbit(plugin));
         register(new Starfall(plugin));
 
-        // ===== STRENGTH =====
+        // STRENGTH
         register(new AutoCritical(plugin));
         register(new WeaponOverdrive(plugin));
         register(new Berserk(plugin));
 
-        // ===== TIME =====
+        // TIME
         register(new TimeEcho(plugin));
         register(new TimeFreeze(plugin));
         register(new TimeReversal(plugin));
 
-        // ===== SPEED =====
+        // SPEED
         register(new Dash(plugin));
         register(new Afterimage(plugin));
         register(new SonicStrike(plugin));
 
-        // ===== LIGHTNING =====
+        // LIGHTNING
         register(new ThunderStrike(plugin));
         register(new ChainLightning(plugin));
         register(new ElectricCage(plugin));
 
-        // ===== VOID =====
+        // VOID
         register(new GravityPull(plugin));
         register(new BlackHole(plugin));
+        register(new VoidCollapse(plugin));
 
-        // Baaki abilities next batches me aayengi
+        // FROST
+        register(new FrostBolt(plugin));
+        register(new IcePrison(plugin));
+        register(new Blizzard(plugin));
     }
 
     private static void register(Ability ability) {
