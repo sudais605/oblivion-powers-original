@@ -46,6 +46,11 @@ public class AbilityRegistry {
         register(new FrostBolt(plugin));
         register(new IcePrison(plugin));
         register(new Blizzard(plugin));
+
+        // NATURE
+        register(new NatureRoots(plugin));
+        register(new Regeneration(plugin));
+        register(new VineWhip(plugin));
     }
 
     private static void register(Ability ability) {
