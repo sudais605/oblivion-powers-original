@@ -51,6 +51,16 @@ public class AbilityRegistry {
         register(new NatureRoots(plugin));
         register(new Regeneration(plugin));
         register(new VineWhip(plugin));
+
+        // BLOOD
+        register(new BloodMark(plugin));
+        register(new BloodDrain(plugin));
+        register(new BloodBurst(plugin));
+
+        // UNIVERSE
+        register(new GalaxyBeam(plugin));
+        register(new MeteorShower(plugin));
+        register(new UniverseRift(plugin));
     }
 
     private static void register(Ability ability) {
