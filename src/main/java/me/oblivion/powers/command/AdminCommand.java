@@ -1,12 +1,10 @@
 package me.oblivion.powers.command;
 
 import me.oblivion.powers.OblivionPowers;
-import me.oblivion.powers.ability.Ability;
-import me.oblivion.powers.ability.AbilityRegistry;
 import me.oblivion.powers.data.PlayerData;
 import me.oblivion.powers.item.ItemManager;
+import me.oblivion.powers.item.SpecialItems;
 import me.oblivion.powers.oblivion.OblivionType;
-import me.oblivion.powers.task.TaskRegistry;
 import org.bukkit.Bukkit;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
@@ -42,10 +40,13 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
         String sub = args[0].toLowerCase();
 
         switch (sub) {
-            case "ability" -> handleAbility(sender, args);
             case "give" -> handleGive(sender, args);
             case "remove" -> handleRemove(sender, args);
             case "info" -> handleInfo(sender, args);
+            case "ability" -> handleAbility(sender, args);
+            case "giveupgrader" -> handleGiveSpecial(sender, args, "upgrader");
+            case "giverepairer" -> handleGiveSpecial(sender, args, "repairer");
+            case "givereroller" -> handleGiveSpecial(sender, args, "reroller");
             case "reload" -> {
                 plugin.getConfigManager().load();
                 sender.sendMessage("§a[Oblivion] Config reloaded.");
@@ -56,59 +57,7 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
         return true;
     }
 
-    private void handleAbility(CommandSender sender, String[] args) {
-        // /oblivionadmin ability unlock <abilityNumber> <player>
-        if (args.length < 4 || !args[1].equalsIgnoreCase("unlock")) {
-            sender.sendMessage("§cUsage: /oblivionadmin ability unlock <1-4> <player>");
-            return;
-        }
-
-        int abilityNumber;
-        try {
-            abilityNumber = Integer.parseInt(args[2]);
-        } catch (NumberFormatException e) {
-            sender.sendMessage("§cAbility number must be 1, 2, 3 or 4.");
-            return;
-        }
-
-        if (abilityNumber < 1 || abilityNumber > 4) {
-            sender.sendMessage("§cAbility number must be between 1 and 4.");
-            return;
-        }
-
-        Player target = Bukkit.getPlayerExact(args[3]);
-        if (target == null) {
-            sender.sendMessage("§cPlayer not found.");
-            return;
-        }
-
-        PlayerData data = plugin.getPlayerDataManager().getPlayerData(target);
-        OblivionType type = data.getOblivionType();
-
-        if (type == null) {
-            sender.sendMessage("§c" + target.getName() + " does not have an Oblivion.");
-            return;
-        }
-
-        // Complete the corresponding task so ability unlocks
-        String taskId = type.name() + "_" + abilityNumber;
-        data.completeTask(taskId);
-        data.setTaskProgress(taskId, 9999); // force complete
-
-        // Also complete previous tasks if needed
-        for (int i = 1; i < abilityNumber; i++) {
-            String prev = type.name() + "_" + i;
-            data.completeTask(prev);
-        }
-
-        plugin.getPlayerDataManager().savePlayerData(target);
-
-        sender.sendMessage("§a[Oblivion] Unlocked ability §e#" + abilityNumber + " §afor §f" + target.getName());
-        target.sendMessage("§d[Oblivion] §aYour ability #" + abilityNumber + " has been unlocked by an admin!");
-    }
-
     private void handleGive(CommandSender sender, String[] args) {
-        // /oblivionadmin give <player> <oblivion>
         if (args.length < 3) {
             sender.sendMessage("§cUsage: /oblivionadmin give <player> <oblivion>");
             return;
@@ -122,8 +71,7 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
 
         OblivionType type = OblivionType.fromString(args[2]);
         if (type == null) {
-            sender.sendMessage("§cInvalid Oblivion. Available: " +
-                    Arrays.stream(OblivionType.values()).map(Enum::name).collect(Collectors.joining(", ")));
+            sender.sendMessage("§cInvalid Oblivion.");
             return;
         }
 
@@ -136,8 +84,8 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
         data.setCondition(100);
         plugin.getPlayerDataManager().savePlayerData(target);
 
-        sender.sendMessage("§a[Oblivion] Gave §d" + type.getDisplayName() + " §ato §f" + target.getName());
-        target.sendMessage("§d[Oblivion] §aYou received §d" + type.getDisplayName() + " Oblivion§a!");
+        sender.sendMessage("§aGave §d" + type.getDisplayName() + " §ato §f" + target.getName());
+        target.sendMessage("§d[Oblivion] §aYou received §d" + type.getDisplayName() + "§a!");
     }
 
     private void handleRemove(CommandSender sender, String[] args) {
@@ -157,7 +105,7 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
         data.setOblivionType(null);
         plugin.getPlayerDataManager().savePlayerData(target);
 
-        sender.sendMessage("§a[Oblivion] Removed Oblivion from §f" + target.getName());
+        sender.sendMessage("§aRemoved Oblivion from §f" + target.getName());
     }
 
     private void handleInfo(CommandSender sender, String[] args) {
@@ -176,48 +124,117 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
 
         sender.sendMessage("§d=== Oblivion Info: §f" + target.getName() + " §d===");
         sender.sendMessage("§7Oblivion: §f" + (data.getOblivionType() != null ? data.getOblivionType().getDisplayName() : "None"));
-        sender.sendMessage("§7Upgrade Level: §f" + data.getUpgradeLevel());
+        sender.sendMessage("§7Upgrade: §f" + data.getUpgradeLevel());
         sender.sendMessage("§7Condition: §f" + data.getCondition() + "%");
         sender.sendMessage("§7Deaths: §f" + data.getDeaths() + "/10");
         sender.sendMessage("§7Broken: §f" + (data.isBroken() ? "§cYes" : "§aNo"));
     }
 
+    private void handleAbility(CommandSender sender, String[] args) {
+        if (args.length < 4 || !args[1].equalsIgnoreCase("unlock")) {
+            sender.sendMessage("§cUsage: /oblivionadmin ability unlock <1-4> <player>");
+            return;
+        }
+
+        int abilityNumber;
+        try {
+            abilityNumber = Integer.parseInt(args[2]);
+        } catch (NumberFormatException e) {
+            sender.sendMessage("§cAbility number must be 1-4.");
+            return;
+        }
+
+        if (abilityNumber < 1 || abilityNumber > 4) {
+            sender.sendMessage("§cAbility number must be 1-4.");
+            return;
+        }
+
+        Player target = Bukkit.getPlayerExact(args[3]);
+        if (target == null) {
+            sender.sendMessage("§cPlayer not found.");
+            return;
+        }
+
+        PlayerData data = plugin.getPlayerDataManager().getPlayerData(target);
+        OblivionType type = data.getOblivionType();
+
+        if (type == null) {
+            sender.sendMessage("§cPlayer has no Oblivion.");
+            return;
+        }
+
+        String taskId = type.name() + "_" + abilityNumber;
+        data.completeTask(taskId);
+        data.setTaskProgress(taskId, 9999);
+
+        for (int i = 1; i < abilityNumber; i++) {
+            data.completeTask(type.name() + "_" + i);
+        }
+
+        plugin.getPlayerDataManager().savePlayerData(target);
+
+        sender.sendMessage("§aUnlocked ability #" + abilityNumber + " for " + target.getName());
+        target.sendMessage("§d[Oblivion] §aAbility #" + abilityNumber + " unlocked!");
+    }
+
+    private void handleGiveSpecial(CommandSender sender, String[] args, String type) {
+        if (args.length < 2) {
+            sender.sendMessage("§cUsage: /oblivionadmin " + args[0] + " <player>");
+            return;
+        }
+
+        Player target = Bukkit.getPlayerExact(args[1]);
+        if (target == null) {
+            sender.sendMessage("§cPlayer not found.");
+            return;
+        }
+
+        switch (type) {
+            case "upgrader" -> target.getInventory().addItem(SpecialItems.createUpgrader());
+            case "repairer" -> target.getInventory().addItem(SpecialItems.createRepairer());
+            case "reroller" -> target.getInventory().addItem(SpecialItems.createReroller());
+        }
+
+        sender.sendMessage("§aGave " + type + " to " + target.getName());
+    }
+
     private void sendHelp(CommandSender sender) {
-        sender.sendMessage("§d=== Oblivion Admin Commands ===");
+        sender.sendMessage("§d=== Oblivion Admin ===");
         sender.sendMessage("§e/oblivionadmin give <player> <oblivion>");
         sender.sendMessage("§e/oblivionadmin remove <player>");
-        sender.sendMessage("§e/oblivionadmin ability unlock <1-4> <player>");
         sender.sendMessage("§e/oblivionadmin info <player>");
+        sender.sendMessage("§e/oblivionadmin ability unlock <1-4> <player>");
+        sender.sendMessage("§e/oblivionadmin giveupgrader <player>");
+        sender.sendMessage("§e/oblivionadmin giverepairer <player>");
+        sender.sendMessage("§e/oblivionadmin givereroller <player>");
         sender.sendMessage("§e/oblivionadmin reload");
     }
 
     @Override
     public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
-        List<String> completions = new ArrayList<>();
+        List<String> list = new ArrayList<>();
 
         if (args.length == 1) {
-            completions.addAll(List.of("give", "remove", "ability", "info", "reload"));
+            list.addAll(List.of("give", "remove", "info", "ability", "giveupgrader", "giverepairer", "givereroller", "reload"));
         } else if (args.length == 2) {
             if (args[0].equalsIgnoreCase("ability")) {
-                completions.add("unlock");
-            } else if (args[0].equalsIgnoreCase("give") || args[0].equalsIgnoreCase("remove") || args[0].equalsIgnoreCase("info")) {
+                list.add("unlock");
+            } else {
                 return null; // player names
             }
         } else if (args.length == 3) {
-            if (args[0].equalsIgnoreCase("ability") && args[1].equalsIgnoreCase("unlock")) {
-                completions.addAll(List.of("1", "2", "3", "4"));
-            } else if (args[0].equalsIgnoreCase("give")) {
-                for (OblivionType type : OblivionType.values()) {
-                    completions.add(type.name().toLowerCase());
+            if (args[0].equalsIgnoreCase("give")) {
+                for (OblivionType t : OblivionType.values()) {
+                    list.add(t.name().toLowerCase());
                 }
+            } else if (args[0].equalsIgnoreCase("ability") && args[1].equalsIgnoreCase("unlock")) {
+                list.addAll(List.of("1", "2", "3", "4"));
             }
         } else if (args.length == 4) {
-            if (args[0].equalsIgnoreCase("ability") && args[1].equalsIgnoreCase("unlock")) {
-                return null; // player names
-            }
+            return null; // player names
         }
 
-        return completions.stream()
+        return list.stream()
                 .filter(s -> s.toLowerCase().startsWith(args[args.length - 1].toLowerCase()))
                 .collect(Collectors.toList());
     }
