@@ -5,6 +5,9 @@ import me.oblivion.powers.ability.AbilityRegistry;
 import me.oblivion.powers.command.AdminCommand;
 import me.oblivion.powers.config.ConfigManager;
 import me.oblivion.powers.data.PlayerDataManager;
+import me.oblivion.powers.listener.DeathListener;
+import me.oblivion.powers.listener.ProtectionListener;
+import me.oblivion.powers.listener.SpecialItemListener;
 import me.oblivion.powers.task.TaskManager;
 import org.bukkit.plugin.java.JavaPlugin;
 
@@ -29,9 +32,16 @@ public final class OblivionPowers extends JavaPlugin {
 
         this.taskManager = new TaskManager(this);
 
+        // Abilities
         AbilityRegistry.registerAll(this);
         getServer().getPluginManager().registerEvents(new AbilityListener(this), this);
 
+        // Protection + Death + Special Items
+        getServer().getPluginManager().registerEvents(new ProtectionListener(), this);
+        getServer().getPluginManager().registerEvents(new DeathListener(this), this);
+        getServer().getPluginManager().registerEvents(new SpecialItemListener(this), this);
+
+        // Commands
         AdminCommand adminCommand = new AdminCommand(this);
         getCommand("oblivionadmin").setExecutor(adminCommand);
         getCommand("oblivionadmin").setTabCompleter(adminCommand);
