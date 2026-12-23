@@ -19,7 +19,7 @@ public class NatureRoots extends AbstractAbility {
 
     public NatureRoots(OblivionPowers plugin) {
         super(plugin, "nature_roots", "Nature Roots",
-                "Roots emerge from the ground and temporarily hold an enemy",
+                "Roots hold the enemy",
                 OblivionType.NATURE, 1, 35);
     }
 
@@ -34,7 +34,7 @@ public class NatureRoots extends AbstractAbility {
 
         target.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, 20 * 3, 6));
         target.addPotionEffect(new PotionEffect(PotionEffectType.JUMP_BOOST, 20 * 3, 128));
-        target.damage(5.0, player);
+        target.damage(8.0, player); // pehle 5 tha
 
         Location loc = target.getLocation();
         loc.getWorld().playSound(loc, Sound.BLOCK_GRASS_BREAK, 1f, 0.6f);
@@ -42,7 +42,6 @@ public class NatureRoots extends AbstractAbility {
 
         new BukkitRunnable() {
             int ticks = 0;
-
             @Override
             public void run() {
                 if (ticks++ > 60 || !target.isValid()) {
@@ -51,8 +50,7 @@ public class NatureRoots extends AbstractAbility {
                 }
                 Location pLoc = target.getLocation().add(0, 0.2, 0);
                 pLoc.getWorld().spawnParticle(Particle.HAPPY_VILLAGER, pLoc, 3, 0.4, 0.1, 0.4, 0);
-                pLoc.getWorld().spawnParticle(Particle.ITEM, pLoc, 2, 0.3, 0.1, 0.3, 0.01,
-                        new ItemStack(Material.HANGING_ROOTS));
+                pLoc.getWorld().spawnParticle(Particle.ITEM, pLoc, 2, 0.3, 0.1, 0.3, 0.01, new ItemStack(Material.HANGING_ROOTS));
             }
         }.runTaskTimer(plugin, 0L, 2L);
 
