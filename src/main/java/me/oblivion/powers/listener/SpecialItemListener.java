@@ -46,23 +46,7 @@ public class SpecialItemListener implements Listener {
         switch (type) {
             case "UPGRADER" -> useUpgrader(player, item);
             case "REPAIRER" -> useRepairer(player, item);
-                    for (int i = 0; i < types.length; i++) {
-            final OblivionType currentType = types[i];
-            double angle = Math.toRadians(i * 36);
-            Location loc = start.clone().add(Math.cos(angle) * 2.8, 2.2, Math.sin(angle) * 2.8);
-
-            ArmorStand stand = player.getWorld().spawn(loc, ArmorStand.class, as -> {
-                as.setVisible(false);
-                as.setGravity(false);
-                as.setMarker(true);
-                as.setSmall(true);
-                as.getEquipment().setHelmet(new ItemStack(currentType.getDefaultMaterial()));
-                as.setCustomNameVisible(true);
-                as.customName(net.kyori.adventure.text.Component.text(currentType.getDisplayName())
-                        .color(net.kyori.adventure.text.format.NamedTextColor.LIGHT_PURPLE));
-            });
-            stands.add(stand);
-        }
+            case "REROLLER" -> useReroller(player, item);
         }
     }
 
@@ -82,10 +66,9 @@ public class SpecialItemListener implements Listener {
         data.setUpgradeLevel(level + 1);
         item.setAmount(item.getAmount() - 1);
 
-        // Update the actual Oblivion item in inventory
         updateOblivionItem(player, data);
-
         plugin.getPlayerDataManager().savePlayerData(player);
+
         player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 1f, 1.1f);
         player.sendMessage("§a§lOblivion upgraded to Level " + data.getUpgradeLevel() + "!");
     }
@@ -129,17 +112,16 @@ public class SpecialItemListener implements Listener {
         rerolling.add(player.getUniqueId());
         item.setAmount(item.getAmount() - 1);
 
-        // Lift player
-        Location start = player.getLocation();
+        Location start = player.getLocation().clone();
         player.setVelocity(new Vector(0, 1.1, 0));
         player.setAllowFlight(true);
         player.setFlying(true);
 
-        // Spawn all 10 Oblivions orbiting in front
         List<ArmorStand> stands = new ArrayList<>();
         OblivionType[] types = OblivionType.values();
 
         for (int i = 0; i < types.length; i++) {
+            final OblivionType currentType = types[i];
             double angle = Math.toRadians(i * 36);
             Location loc = start.clone().add(Math.cos(angle) * 2.8, 2.2, Math.sin(angle) * 2.8);
 
@@ -148,9 +130,9 @@ public class SpecialItemListener implements Listener {
                 as.setGravity(false);
                 as.setMarker(true);
                 as.setSmall(true);
-                as.getEquipment().setHelmet(new ItemStack(types[i].getDefaultMaterial()));
+                as.getEquipment().setHelmet(new ItemStack(currentType.getDefaultMaterial()));
                 as.setCustomNameVisible(true);
-                as.customName(net.kyori.adventure.text.Component.text(types[i].getDisplayName())
+                as.customName(net.kyori.adventure.text.Component.text(currentType.getDisplayName())
                         .color(net.kyori.adventure.text.format.NamedTextColor.LIGHT_PURPLE));
             });
             stands.add(stand);
@@ -159,15 +141,13 @@ public class SpecialItemListener implements Listener {
         player.getWorld().playSound(start, Sound.BLOCK_BEACON_ACTIVATE, 1f, 0.8f);
         player.sendActionBar(net.kyori.adventure.text.Component.text("§dRerolling..."));
 
-        // Orbit animation for 3 seconds
         new BukkitRunnable() {
             double rot = 0;
             int ticks = 0;
 
             @Override
             public void run() {
-                if (ticks++ > 60) { // 3 seconds
-                    // Select random
+                if (ticks++ > 60) {
                     OblivionType selected = types[ThreadLocalRandom.current().nextInt(types.length)];
                     if (data.getOblivionType() != null) {
                         while (selected == data.getOblivionType()) {
@@ -175,14 +155,15 @@ public class SpecialItemListener implements Listener {
                         }
                     }
 
-                    // Cleanup
-                    for (ArmorStand s : stands) if (s.isValid()) s.remove();
+                    for (ArmorStand s : stands) {
+                        if (s.isValid()) s.remove();
+                    }
+
                     player.setFlying(false);
                     player.setAllowFlight(false);
                     player.teleport(start);
                     rerolling.remove(player.getUniqueId());
 
-                    // Give new Oblivion
                     ItemManager.removeOblivion(player);
                     ItemManager.giveOblivion(player, selected);
                     data.setOblivionType(selected);
@@ -214,8 +195,8 @@ public class SpecialItemListener implements Listener {
 
     private void updateOblivionItem(Player player, PlayerData data) {
         for (int i = 0; i < player.getInventory().getSize(); i++) {
-            ItemStack item = player.getInventory().getItem(i);
-            if (ItemManager.isOblivionItem(item)) {
+            ItemStack stack = player.getInventory().getItem(i);
+            if (ItemManager.isOblivionItem(stack)) {
                 ItemStack newItem = OblivionItem.create(
                         data.getOblivionType(),
                         data.getUpgradeLevel(),
