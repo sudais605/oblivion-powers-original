@@ -12,6 +12,7 @@ import org.bukkit.event.block.Action;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerSwapHandItemsEvent;
 import org.bukkit.inventory.EquipmentSlot;
+import org.bukkit.inventory.ItemStack;
 
 public class AbilityListener implements Listener {
 
@@ -21,15 +22,19 @@ public class AbilityListener implements Listener {
         this.plugin = plugin;
     }
 
-    // F = Ability 1
-    // Shift + F = Ability 2
+    private boolean isHoldingOblivion(Player player) {
+        ItemStack main = player.getInventory().getItemInMainHand();
+        ItemStack off = player.getInventory().getItemInOffHand();
+        return ItemManager.isOblivionItem(main) || ItemManager.isOblivionItem(off);
+    }
+
     @EventHandler
     public void onSwapHand(PlayerSwapHandItemsEvent event) {
         Player player = event.getPlayer();
 
-        if (!ItemManager.hasOblivion(player)) return;
+        if (!isHoldingOblivion(player)) return;
 
-        event.setCancelled(true); // normal swap band
+        event.setCancelled(true);
 
         PlayerData data = plugin.getPlayerDataManager().getPlayerData(player);
         OblivionType type = data.getOblivionType();
@@ -48,8 +53,6 @@ public class AbilityListener implements Listener {
         }
     }
 
-    // Left Click (normal) = Dripstone shoot
-    // Shift + Left Click = Ability 3
     @EventHandler
     public void onInteract(PlayerInteractEvent event) {
         if (event.getHand() != EquipmentSlot.HAND) return;
@@ -58,7 +61,7 @@ public class AbilityListener implements Listener {
         Action action = event.getAction();
 
         if (action != Action.LEFT_CLICK_AIR && action != Action.LEFT_CLICK_BLOCK) return;
-        if (!ItemManager.hasOblivion(player)) return;
+        if (!isHoldingOblivion(player)) return;
 
         PlayerData data = plugin.getPlayerDataManager().getPlayerData(player);
         OblivionType type = data.getOblivionType();
@@ -69,7 +72,7 @@ public class AbilityListener implements Listener {
             return;
         }
 
-        // Normal left click → try shoot dripstone
+        // Normal left click → Dripstone shoot
         if (!player.isSneaking()) {
             DripstoneOrbit.tryShoot(player);
             return;
@@ -77,7 +80,6 @@ public class AbilityListener implements Listener {
 
         // Shift + Left Click → Ability 3
         Ability ability = AbilityRegistry.getAbility(type, 3);
-
         if (ability != null && ability.canActivate(player)) {
             event.setCancelled(true);
             ability.activate(player);
