@@ -46,7 +46,23 @@ public class SpecialItemListener implements Listener {
         switch (type) {
             case "UPGRADER" -> useUpgrader(player, item);
             case "REPAIRER" -> useRepairer(player, item);
-            case "REROLLER" -> useReroller(player, item);
+                    for (int i = 0; i < types.length; i++) {
+            final OblivionType currentType = types[i];
+            double angle = Math.toRadians(i * 36);
+            Location loc = start.clone().add(Math.cos(angle) * 2.8, 2.2, Math.sin(angle) * 2.8);
+
+            ArmorStand stand = player.getWorld().spawn(loc, ArmorStand.class, as -> {
+                as.setVisible(false);
+                as.setGravity(false);
+                as.setMarker(true);
+                as.setSmall(true);
+                as.getEquipment().setHelmet(new ItemStack(currentType.getDefaultMaterial()));
+                as.setCustomNameVisible(true);
+                as.customName(net.kyori.adventure.text.Component.text(currentType.getDisplayName())
+                        .color(net.kyori.adventure.text.format.NamedTextColor.LIGHT_PURPLE));
+            });
+            stands.add(stand);
+        }
         }
     }
 
