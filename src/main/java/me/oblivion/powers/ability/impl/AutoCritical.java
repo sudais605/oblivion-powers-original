@@ -21,7 +21,8 @@ public class AutoCritical extends AbstractAbility {
     @Override
     public void activate(Player player) {
         player.addPotionEffect(new PotionEffect(PotionEffectType.STRENGTH, 20 * 10, 1));
-        player.getWorld().playSound(player.getLocation(), Sound.ENTITY_PLAYER_ATTACK_CRIT, 1f, 0.9f);
+        player.getWorld().playSound(player.getLocation(), Sound.ENTITY_PLAYER_ATTACK_CRIT, 1.2f, 1.0f);
+        player.getWorld().playSound(player.getLocation(), Sound.ENTITY_PLAYER_ATTACK_STRONG, 0.8f, 0.9f);
         player.getWorld().spawnParticle(Particle.CRIT, player.getLocation().add(0, 1, 0), 40, 0.5, 0.5, 0.5, 0.15);
 
         // Countdown on action bar
