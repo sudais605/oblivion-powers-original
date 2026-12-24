@@ -57,6 +57,7 @@ public abstract class AbstractAbility implements Ability {
     }
 
     @Override
+    @Override
     public boolean canActivate(Player player) {
         PlayerData data = plugin.getPlayerDataManager().getPlayerData(player);
 
@@ -64,15 +65,24 @@ public abstract class AbstractAbility implements Ability {
         if (data.getOblivionType() != oblivion) return false;
 
         // Must not be broken
-        if (data.isBroken()) return false;
+        if (data.isBroken()) {
+            player.sendActionBar(net.kyori.adventure.text.Component.text("§cYour Oblivion is broken!"));
+            return false;
+        }
 
-        // Check if ability is unlocked via tasks
-        if (abilityNumber <= 3) {
+        // Task lock for ability 1, 2, 3
+        if (abilityNumber >= 1 && abilityNumber <= 3) {
             String taskId = oblivion.name() + "_" + abilityNumber;
-            if (!data.isTaskCompleted(taskId) && abilityNumber > 0) {
-                // For testing we can temporarily allow, but normally strict
-                // return false;
+            if (!data.isTaskCompleted(taskId)) {
+                player.sendActionBar(net.kyori.adventure.text.Component.text("§cComplete the task first to unlock this ability!"));
+                return false;
             }
+        }
+
+        // Ability 4 requires Upgrade Level 2
+        if (abilityNumber == 4 && data.getUpgradeLevel() < 2) {
+            player.sendActionBar(net.kyori.adventure.text.Component.text("§cRequires Upgrade Level 2!"));
+            return false;
         }
 
         // Cooldown check
@@ -84,9 +94,3 @@ public abstract class AbstractAbility implements Ability {
 
         return true;
     }
-
-    protected void startCooldown(Player player) {
-        PlayerData data = plugin.getPlayerDataManager().getPlayerData(player);
-        data.setCooldown(id, cooldownMillis);
-    }
-}
