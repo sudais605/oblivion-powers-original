@@ -57,14 +57,11 @@ public abstract class AbstractAbility implements Ability {
     }
 
     @Override
-    @Override
     public boolean canActivate(Player player) {
         PlayerData data = plugin.getPlayerDataManager().getPlayerData(player);
 
-        // Must have this Oblivion
         if (data.getOblivionType() != oblivion) return false;
 
-        // Must not be broken
         if (data.isBroken()) {
             player.sendActionBar(net.kyori.adventure.text.Component.text("§cYour Oblivion is broken!"));
             return false;
@@ -85,7 +82,6 @@ public abstract class AbstractAbility implements Ability {
             return false;
         }
 
-        // Cooldown check
         if (data.isOnCooldown(id)) {
             long remaining = data.getCooldownRemaining(id) / 1000;
             player.sendActionBar(net.kyori.adventure.text.Component.text("§cCooldown: " + remaining + "s"));
@@ -94,3 +90,9 @@ public abstract class AbstractAbility implements Ability {
 
         return true;
     }
+
+    protected void startCooldown(Player player) {
+        PlayerData data = plugin.getPlayerDataManager().getPlayerData(player);
+        data.setCooldown(id, cooldownMillis);
+    }
+}
