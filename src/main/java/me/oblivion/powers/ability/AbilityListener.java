@@ -1,6 +1,7 @@
 package me.oblivion.powers.ability;
 
 import me.oblivion.powers.OblivionPowers;
+import me.oblivion.powers.ability.impl.DripstoneOrbit;
 import me.oblivion.powers.data.PlayerData;
 import me.oblivion.powers.item.ItemManager;
 import me.oblivion.powers.oblivion.OblivionType;
@@ -8,8 +9,8 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
-import org.bukkit.event.player.PlayerSwapHandItemsEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.event.player.PlayerSwapHandItemsEvent;
 import org.bukkit.inventory.EquipmentSlot;
 
 public class AbilityListener implements Listener {
@@ -20,19 +21,24 @@ public class AbilityListener implements Listener {
         this.plugin = plugin;
     }
 
-    // F key (Swap Hand) → Ability 1
-    // Shift + F → Ability 2
+    // F = Ability 1
+    // Shift + F = Ability 2
     @EventHandler
     public void onSwapHand(PlayerSwapHandItemsEvent event) {
         Player player = event.getPlayer();
 
         if (!ItemManager.hasOblivion(player)) return;
 
-        event.setCancelled(true); // Prevent normal swap
+        event.setCancelled(true); // normal swap band
 
         PlayerData data = plugin.getPlayerDataManager().getPlayerData(player);
         OblivionType type = data.getOblivionType();
         if (type == null) return;
+
+        if (data.isBroken()) {
+            player.sendActionBar(net.kyori.adventure.text.Component.text("§cYour Oblivion is broken!"));
+            return;
+        }
 
         int abilityNumber = player.isSneaking() ? 2 : 1;
         Ability ability = AbilityRegistry.getAbility(type, abilityNumber);
@@ -42,20 +48,34 @@ public class AbilityListener implements Listener {
         }
     }
 
-    // Shift + Left Click → Ability 3
+    // Left Click (normal) = Dripstone shoot
+    // Shift + Left Click = Ability 3
     @EventHandler
     public void onInteract(PlayerInteractEvent event) {
         if (event.getHand() != EquipmentSlot.HAND) return;
-        if (event.getAction() != Action.LEFT_CLICK_AIR && event.getAction() != Action.LEFT_CLICK_BLOCK) return;
 
         Player player = event.getPlayer();
-        if (!player.isSneaking()) return;
+        Action action = event.getAction();
+
+        if (action != Action.LEFT_CLICK_AIR && action != Action.LEFT_CLICK_BLOCK) return;
         if (!ItemManager.hasOblivion(player)) return;
 
         PlayerData data = plugin.getPlayerDataManager().getPlayerData(player);
         OblivionType type = data.getOblivionType();
         if (type == null) return;
 
+        if (data.isBroken()) {
+            player.sendActionBar(net.kyori.adventure.text.Component.text("§cYour Oblivion is broken!"));
+            return;
+        }
+
+        // Normal left click → try shoot dripstone
+        if (!player.isSneaking()) {
+            DripstoneOrbit.tryShoot(player);
+            return;
+        }
+
+        // Shift + Left Click → Ability 3
         Ability ability = AbilityRegistry.getAbility(type, 3);
 
         if (ability != null && ability.canActivate(player)) {
