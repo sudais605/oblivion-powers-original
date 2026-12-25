@@ -155,6 +155,24 @@ public class PlayerData {
     }
 
     public void clearTrusted() {
+
+    private Set<UUID> trustedPlayers = new HashSet<>();
+
+    public Set<UUID> getTrustedPlayers() {
+    return trustedPlayers;
+}
+
+    public boolean isTrusted(UUID uuid) {
+    return trustedPlayers.contains(uuid);
+}
+
+    public void addTrusted(UUID uuid) {
+    trustedPlayers.add(uuid);
+}
+
+    public void removeTrusted(UUID uuid) {
+    trustedPlayers.remove(uuid);
+}
         trustedPlayers.clear();
     }
 }
