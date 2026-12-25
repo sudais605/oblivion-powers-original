@@ -21,43 +21,41 @@ public final class OblivionPowers extends JavaPlugin {
     private TaskManager taskManager;
 
     @Override
-    public void onEnable() {
-        instance = this;
+public void onEnable() {
+    instance = this;
 
-        saveDefaultConfig();
-        this.configManager = new ConfigManager(this);
-        this.configManager.load();
+    saveDefaultConfig();
+    this.configManager = new ConfigManager(this);
+    this.configManager.load();
 
-        this.playerDataManager = new PlayerDataManager(this);
-        this.playerDataManager.loadOnlinePlayers();
+    this.playerDataManager = new PlayerDataManager(this);
+    this.playerDataManager.loadOnlinePlayers();
 
-        this.taskManager = new TaskManager(this);
+    this.taskManager = new TaskManager(this);
 
-        // Abilities
-        AbilityRegistry.registerAll(this);
-        getServer().getPluginManager().registerEvents(new AbilityListener(this), this);
+    // Abilities
+    AbilityRegistry.registerAll(this);
+    getServer().getPluginManager().registerEvents(new AbilityListener(this), this);
 
-        // Protection + Death + Special Items
-        getServer().getPluginManager().registerEvents(new ProtectionListener(), this);
-        getServer().getPluginManager().registerEvents(new DeathListener(this), this);
-        getServer().getPluginManager().registerEvents(new SpecialItemListener(this), this);
+    // Protection + Death + Special Items
+    getServer().getPluginManager().registerEvents(new ProtectionListener(), this);
+    getServer().getPluginManager().registerEvents(new DeathListener(this), this);
+    getServer().getPluginManager().registerEvents(new SpecialItemListener(this), this);
 
-        // Commands
-        AdminCommand adminCommand = new AdminCommand(this);
-        getCommand("oblivionadmin").setExecutor(adminCommand);
-        getCommand("oblivionadmin").setTabCompleter(adminCommand);
-        TrustCommand trustCommand = new TrustCommand(this);
-        getCommand("trust").setExecutor(trustCommand);
-        getCommand("trust").setTabCompleter(trustCommand);
-        TrustCommand trustCommand = new TrustCommand(this);
-        getCommand("trust").setExecutor(trustCommand);
-        getCommand("trust").setTabCompleter(trustCommand);
+    // Commands
+    AdminCommand adminCommand = new AdminCommand(this);
+    getCommand("oblivionadmin").setExecutor(adminCommand);
+    getCommand("oblivionadmin").setTabCompleter(adminCommand);
 
-        getLogger().info("=================================");
-        getLogger().info("  OblivionPowers Enabled");
-        getLogger().info("  Version: " + getDescription().getVersion());
-        getLogger().info("=================================");
-    }
+    TrustCommand trustCommand = new TrustCommand(this);
+    getCommand("trust").setExecutor(trustCommand);
+    getCommand("trust").setTabCompleter(trustCommand);
+
+    getLogger().info("=================================");
+    getLogger().info("  OblivionPowers Enabled");
+    getLogger().info("  Version: " + getDescription().getVersion());
+    getLogger().info("=================================");
+}
 
     @Override
     public void onDisable() {
