@@ -61,6 +61,14 @@ public class AbilityRegistry {
         register(new GalaxyBeam(plugin));
         register(new MeteorShower(plugin));
         register(new UniverseRift(plugin));
+        
+        // 4th Abilities (Ultimates)
+        register(new Supernova(plugin));
+        register(new TitanSmash(plugin));
+        register(new TimeDomain(plugin));
+        register(new VelocityBurst(plugin));
+        register(new ThunderGod(plugin));
+        register(new EventHorizon(plugin));
     }
 
     private static void register(Ability ability) {
