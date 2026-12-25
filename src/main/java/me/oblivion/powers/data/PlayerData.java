@@ -14,11 +14,10 @@ public class PlayerData {
     private int condition;             // 0-100
 
     // Task progress
-    // Key = Task ID (example: "ASTRA_1", "STRENGTH_2")
     private final Map<String, Integer> taskProgress = new HashMap<>();
     private final Set<String> completedTasks = new HashSet<>();
 
-    // Cooldowns (ability name → expire timestamp)
+    // Cooldowns
     private final Map<String, Long> cooldowns = new HashMap<>();
 
     // Trust system
@@ -155,24 +154,6 @@ public class PlayerData {
     }
 
     public void clearTrusted() {
-
-    private Set<UUID> trustedPlayers = new HashSet<>();
-
-    public Set<UUID> getTrustedPlayers() {
-    return trustedPlayers;
-}
-
-    public boolean isTrusted(UUID uuid) {
-    return trustedPlayers.contains(uuid);
-}
-
-    public void addTrusted(UUID uuid) {
-    trustedPlayers.add(uuid);
-}
-
-    public void removeTrusted(UUID uuid) {
-    trustedPlayers.remove(uuid);
-}
         trustedPlayers.clear();
     }
 }
