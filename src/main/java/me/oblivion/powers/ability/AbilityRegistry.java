@@ -69,6 +69,10 @@ public class AbilityRegistry {
         register(new VelocityBurst(plugin));
         register(new ThunderGod(plugin));
         register(new EventHorizon(plugin));
+        register(new AbsoluteZero(plugin));
+        register(new Overgrowth(plugin));
+        register(new BloodDominion(plugin));
+        register(new CosmicCollapse(plugin));
     }
 
     private static void register(Ability ability) {
