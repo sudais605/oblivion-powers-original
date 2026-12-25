@@ -2,6 +2,7 @@ package me.oblivion.powers;
 
 import me.oblivion.powers.ability.AbilityListener;
 import me.oblivion.powers.ability.AbilityRegistry;
+import me.oblivion.powers.command.TrustCommand;
 import me.oblivion.powers.command.AdminCommand;
 import me.oblivion.powers.config.ConfigManager;
 import me.oblivion.powers.data.PlayerDataManager;
@@ -45,6 +46,9 @@ public final class OblivionPowers extends JavaPlugin {
         AdminCommand adminCommand = new AdminCommand(this);
         getCommand("oblivionadmin").setExecutor(adminCommand);
         getCommand("oblivionadmin").setTabCompleter(adminCommand);
+        TrustCommand trustCommand = new TrustCommand(this);
+        getCommand("trust").setExecutor(trustCommand);
+        getCommand("trust").setTabCompleter(trustCommand);
         TrustCommand trustCommand = new TrustCommand(this);
         getCommand("trust").setExecutor(trustCommand);
         getCommand("trust").setTabCompleter(trustCommand);
