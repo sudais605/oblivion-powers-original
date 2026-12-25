@@ -45,6 +45,9 @@ public final class OblivionPowers extends JavaPlugin {
         AdminCommand adminCommand = new AdminCommand(this);
         getCommand("oblivionadmin").setExecutor(adminCommand);
         getCommand("oblivionadmin").setTabCompleter(adminCommand);
+        TrustCommand trustCommand = new TrustCommand(this);
+        getCommand("trust").setExecutor(trustCommand);
+        getCommand("trust").setTabCompleter(trustCommand);
 
         getLogger().info("=================================");
         getLogger().info("  OblivionPowers Enabled");
