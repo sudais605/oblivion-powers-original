@@ -28,3 +28,7 @@ permissions:
   oblivion.use:
     description: Allows using Oblivion abilities
     default: true
+
+  trust:
+    description: Manage trusted players
+    usage: /trust <add|remove|list> [player]
