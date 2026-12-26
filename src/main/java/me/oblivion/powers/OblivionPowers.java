@@ -33,6 +33,8 @@ public void onEnable() {
 
     this.taskManager = new TaskManager(this);
 
+    new me.oblivion.powers.aura.AuraManager(this);
+
     // Abilities
     AbilityRegistry.registerAll(this);
     getServer().getPluginManager().registerEvents(new AbilityListener(this), this);
