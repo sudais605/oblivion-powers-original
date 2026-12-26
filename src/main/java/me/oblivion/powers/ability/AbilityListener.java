@@ -28,10 +28,11 @@ public class AbilityListener implements Listener {
         return ItemManager.isOblivionItem(main) || ItemManager.isOblivionItem(off);
     }
 
+    // F = Ability 1
+    // Shift + F = Ability 2
     @EventHandler
     public void onSwapHand(PlayerSwapHandItemsEvent event) {
         Player player = event.getPlayer();
-
         if (!isHoldingOblivion(player)) return;
 
         event.setCancelled(true);
@@ -53,6 +54,8 @@ public class AbilityListener implements Listener {
         }
     }
 
+    // Left Click = Dripstone shoot / Ability 3
+    // Right Click = Ability 4 (Ultimate)
     @EventHandler
     public void onInteract(PlayerInteractEvent event) {
         if (event.getHand() != EquipmentSlot.HAND) return;
@@ -60,7 +63,6 @@ public class AbilityListener implements Listener {
         Player player = event.getPlayer();
         Action action = event.getAction();
 
-        if (action != Action.LEFT_CLICK_AIR && action != Action.LEFT_CLICK_BLOCK) return;
         if (!isHoldingOblivion(player)) return;
 
         PlayerData data = plugin.getPlayerDataManager().getPlayerData(player);
@@ -72,17 +74,32 @@ public class AbilityListener implements Listener {
             return;
         }
 
-        // Normal left click → Dripstone shoot
-        if (!player.isSneaking()) {
-            DripstoneOrbit.tryShoot(player);
+        // ===== LEFT CLICK =====
+        if (action == Action.LEFT_CLICK_AIR || action == Action.LEFT_CLICK_BLOCK) {
+            if (!player.isSneaking()) {
+                // Normal left click → Dripstone shoot
+                DripstoneOrbit.tryShoot(player);
+            } else {
+                // Shift + Left Click → Ability 3
+                Ability ability = AbilityRegistry.getAbility(type, 3);
+                if (ability != null && ability.canActivate(player)) {
+                    event.setCancelled(true);
+                    ability.activate(player);
+                }
+            }
             return;
         }
 
-        // Shift + Left Click → Ability 3
-        Ability ability = AbilityRegistry.getAbility(type, 3);
-        if (ability != null && ability.canActivate(player)) {
-            event.setCancelled(true);
-            ability.activate(player);
+        // ===== RIGHT CLICK =====
+        if (action == Action.RIGHT_CLICK_AIR || action == Action.RIGHT_CLICK_BLOCK) {
+            if (player.isSneaking()) {
+                // Shift + Right Click → Ability 4 (Ultimate)
+                Ability ability = AbilityRegistry.getAbility(type, 4);
+                if (ability != null && ability.canActivate(player)) {
+                    event.setCancelled(true);
+                    ability.activate(player);
+                }
+            }
         }
     }
 }
