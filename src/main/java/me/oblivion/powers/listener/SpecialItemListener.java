@@ -71,6 +71,20 @@ public class SpecialItemListener implements Listener {
 
         player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 1f, 1.1f);
         player.sendMessage("§a§lOblivion upgraded to Level " + data.getUpgradeLevel() + "!");
+
+        // Must complete all 3 tasks first
+        OblivionType type = data.getOblivionType();
+        boolean allTasksDone = true;
+    for (int i = 1; i <= 3; i++) {
+    if (!data.isTaskCompleted(type.name() + "_" + i)) {
+        allTasksDone = false;
+        break;
+    }
+}
+if (!allTasksDone) {
+    player.sendMessage("§cComplete all 3 tasks before upgrading!");
+    return;
+}
     }
 
     private void useRepairer(Player player, ItemStack item) {
