@@ -49,7 +49,7 @@ public class Overgrowth extends AbstractAbility {
 
                 if (ticks % 10 == 0) {
                     for (Entity entity : center.getWorld().getNearbyEntities(center, 6.5, 3.5, 6.5)) {
-                        if (entity instanceof LivingEntity living && entity != player) {
+                        if (entity instanceof LivingEntity living && entity != player && canDamage(player, living)) {
                             living.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, 30, 3));
                             living.damage(3.0, player);
                         }
