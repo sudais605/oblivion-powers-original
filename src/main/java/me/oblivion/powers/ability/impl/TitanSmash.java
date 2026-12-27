@@ -28,7 +28,7 @@ public class TitanSmash extends AbstractAbility {
         player.getWorld().spawnParticle(Particle.CRIT, center, 40, 2, 0.5, 2, 0.15);
 
         for (Entity entity : center.getWorld().getNearbyEntities(center, 7, 4, 7)) {
-            if (entity instanceof LivingEntity living && entity != player) {
+            if (entity instanceof LivingEntity living && entity != player && canDamage(player, living)) {
                 living.damage(16.0, player);
                 Vector knock = living.getLocation().toVector().subtract(center.toVector()).normalize().multiply(1.8).setY(0.7);
                 living.setVelocity(knock);
