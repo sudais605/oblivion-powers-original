@@ -28,8 +28,8 @@ public class SonicStrike extends AbstractAbility {
 
         Location checkLoc = player.getLocation().add(direction.multiply(3.8));
         for (Entity entity : player.getWorld().getNearbyEntities(checkLoc, 3.2, 2.2, 3.2)) {
-            if (entity instanceof LivingEntity living && entity != player) {
-                living.damage(12.0, player); // pehle 9 tha
+            if (entity instanceof LivingEntity living && entity != player && canDamage(player, living)) {
+                living.damage(12.0, player);
                 living.setVelocity(direction.clone().multiply(1.1).setY(0.35));
             }
         }
