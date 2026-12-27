@@ -3,62 +3,54 @@ package me.oblivion.powers.ability.impl;
 import me.oblivion.powers.OblivionPowers;
 import me.oblivion.powers.ability.AbstractAbility;
 import me.oblivion.powers.oblivion.OblivionType;
-import org.bukkit.*;
-import org.bukkit.block.Block;
+import org.bukkit.Particle;
+import org.bukkit.Sound;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
+import org.bukkit.potion.PotionEffect;
+import org.bukkit.potion.PotionEffectType;
 import org.bukkit.scheduler.BukkitRunnable;
-import org.bukkit.util.Vector;
-
-import java.util.ArrayList;
-import java.util.List;
 
 public class Berserk extends AbstractAbility {
 
     public Berserk(OblivionPowers plugin) {
         super(plugin, "strength_berserk", "Berserk",
-                "Temporarily increase attack power and knockback resistance with a powerful shockwave",
-                OblivionType.STRENGTH, 3, 75);
+                "Enter a rage state with high damage and resistance",
+                OblivionType.STRENGTH, 3, 70);
     }
 
     @Override
     public void activate(Player player) {
-        Location center = player.getLocation();
+        player.addPotionEffect(new PotionEffect(PotionEffectType.STRENGTH, 20 * 12, 2));
+        player.addPotionEffect(new PotionEffect(PotionEffectType.RESISTANCE, 20 * 12, 1));
+        player.addPotionEffect(new PotionEffect(PotionEffectType.SPEED, 20 * 12, 1));
 
-        // Temporary rising blocks visual (safe - no permanent change)
-        List<Location> raisedBlocks = new ArrayList<>();
-        for (int x = -2; x <= 2; x++) {
-            for (int z = -2; z <= 2; z++) {
-                if (x == 0 && z == 0) continue;
-                Block block = center.clone().add(x, -1, z).getBlock();
-                if (block.getType().isSolid()) {
-                    raisedBlocks.add(block.getLocation());
-                }
-            }
-        }
+        player.getWorld().playSound(player.getLocation(), Sound.ENTITY_RAVAGER_ROAR, 1f, 0.9f);
+        player.getWorld().spawnParticle(Particle.ANGRY_VILLAGER, player.getLocation().add(0, 1.5, 0), 15, 0.5, 0.5, 0.5, 0);
 
-        // Shockwave effect
-        player.getWorld().playSound(center, Sound.ENTITY_GENERIC_EXPLODE, 1.2f, 0.7f);
-        player.getWorld().spawnParticle(Particle.EXPLOSION, center, 3);
-        player.getWorld().spawnParticle(Particle.BLOCK, center, 40, 1.5, 0.3, 1.5, 0.1, Material.DIRT.createBlockData());
-
-        // Damage + knockback nearby enemies
-        for (Entity entity : center.getWorld().getNearbyEntities(center, 5, 3, 5)) {
-            if (entity instanceof LivingEntity living && entity != player) {
+        // Initial burst
+        for (Entity entity : player.getNearbyEntities(4.0, 3.0, 4.0)) {
+            if (entity instanceof LivingEntity living && entity != player && canDamage(player, living)) {
                 living.damage(8.0, player);
-                Vector knock = living.getLocation().toVector().subtract(center.toVector()).normalize().multiply(1.4).setY(0.45);
-                living.setVelocity(knock);
             }
         }
 
-        // Strength effect
-        player.addPotionEffect(new org.bukkit.potion.PotionEffect(
-                org.bukkit.potion.PotionEffectType.STRENGTH, 20 * 8, 1));
-        player.addPotionEffect(new org.bukkit.potion.PotionEffect(
-                org.bukkit.potion.PotionEffectType.RESISTANCE, 20 * 8, 0));
+        new BukkitRunnable() {
+            int timeLeft = 12;
+            @Override
+            public void run() {
+                if (timeLeft <= 0 || !player.isOnline()) {
+                    player.sendActionBar(net.kyori.adventure.text.Component.text("§7Berserk ended"));
+                    cancel();
+                    return;
+                }
+                player.sendActionBar(net.kyori.adventure.text.Component.text("§cBerserk §e" + timeLeft + "s"));
+                player.getWorld().spawnParticle(Particle.CRIT, player.getLocation().add(0, 1, 0), 4, 0.4, 0.4, 0.4, 0.05);
+                timeLeft--;
+            }
+        }.runTaskTimer(plugin, 0L, 20L);
 
         startCooldown(player);
-        player.sendActionBar(net.kyori.adventure.text.Component.text("§4Berserk!"));
     }
 }
