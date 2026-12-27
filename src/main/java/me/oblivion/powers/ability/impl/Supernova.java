@@ -25,7 +25,6 @@ public class Supernova extends AbstractAbility {
         player.getWorld().playSound(center, Sound.ENTITY_GENERIC_EXPLODE, 1.2f, 0.6f);
         player.getWorld().playSound(center, Sound.ENTITY_WITHER_DEATH, 0.5f, 1.5f);
 
-        // Expanding explosion
         new BukkitRunnable() {
             int radius = 1;
 
@@ -48,14 +47,13 @@ public class Supernova extends AbstractAbility {
 
                 if (radius % 2 == 0) {
                     for (Entity entity : center.getWorld().getNearbyEntities(center, radius, 3, radius)) {
-                        if (entity instanceof LivingEntity living && entity != player) {
+                        if (entity instanceof LivingEntity living && entity != player && canDamage(player, living)) {
                             living.damage(4.0 + radius * 0.6, player);
                             Vector knock = living.getLocation().toVector().subtract(center.toVector()).normalize().multiply(0.9).setY(0.35);
                             living.setVelocity(knock);
                         }
                     }
                 }
-
                 radius++;
             }
         }.runTaskTimer(plugin, 0L, 2L);
