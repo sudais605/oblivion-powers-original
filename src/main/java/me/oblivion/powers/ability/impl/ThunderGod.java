@@ -44,7 +44,7 @@ public class ThunderGod extends AbstractAbility {
                 strikeLoc.getWorld().playSound(strikeLoc, Sound.ENTITY_LIGHTNING_BOLT_IMPACT, 1f, 1.1f);
 
                 for (Entity entity : strikeLoc.getWorld().getNearbyEntities(strikeLoc, 2.5, 3, 2.5)) {
-                    if (entity instanceof LivingEntity living && entity != player) {
+                    if (entity instanceof LivingEntity living && entity != player && canDamage(player, living)) {
                         living.damage(11.0, player);
                     }
                 }
