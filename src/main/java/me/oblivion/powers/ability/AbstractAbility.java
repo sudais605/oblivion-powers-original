@@ -96,3 +96,6 @@ public abstract class AbstractAbility implements Ability {
         data.setCooldown(id, cooldownMillis);
     }
 }
+    protected boolean canDamage(Player owner, org.bukkit.entity.Entity target) {
+        return me.oblivion.powers.util.TrustUtil.shouldDamage(owner, target);
+    }
