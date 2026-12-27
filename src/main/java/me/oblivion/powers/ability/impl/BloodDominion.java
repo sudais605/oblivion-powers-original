@@ -47,7 +47,7 @@ public class BloodDominion extends AbstractAbility {
                 if (ticks % 8 == 0) {
                     double totalHealed = 0;
                     for (Entity entity : center.getWorld().getNearbyEntities(center, 5.5, 3.5, 5.5)) {
-                        if (entity instanceof LivingEntity living && entity != player) {
+                        if (entity instanceof LivingEntity living && entity != player && canDamage(player, living)) {
                             living.damage(4.0, player);
                             totalHealed += 2.0;
                             living.getWorld().spawnParticle(Particle.DAMAGE_INDICATOR, living.getLocation().add(0, 1, 0), 3, 0.2, 0.3, 0.2, 0);
