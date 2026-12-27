@@ -44,7 +44,7 @@ public class VelocityBurst extends AbstractAbility {
                 loc.getWorld().spawnParticle(Particle.SWEEP_ATTACK, loc, 2);
 
                 for (Entity entity : player.getNearbyEntities(2.2, 1.8, 2.2)) {
-                    if (entity instanceof LivingEntity living && entity != player) {
+                    if (entity instanceof LivingEntity living && entity != player && canDamage(player, living)) {
                         living.damage(7.5, player);
                         living.setVelocity(direction.clone().multiply(0.6).setY(0.4));
                     }
