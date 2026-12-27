@@ -5,6 +5,8 @@ import me.oblivion.powers.ability.AbstractAbility;
 import me.oblivion.powers.oblivion.OblivionType;
 import org.bukkit.Particle;
 import org.bukkit.Sound;
+import org.bukkit.entity.Entity;
+import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
@@ -14,32 +16,40 @@ public class WeaponOverdrive extends AbstractAbility {
 
     public WeaponOverdrive(OblivionPowers plugin) {
         super(plugin, "strength_weapon_overdrive", "Weapon Overdrive",
-                "Main-hand weapon becomes available in offhand + auto criticals for 10 seconds",
-                OblivionType.STRENGTH, 2, 65);
+                "Temporarily boost attack and damage nearby enemies",
+                OblivionType.STRENGTH, 2, 45);
     }
 
     @Override
     public void activate(Player player) {
-        player.addPotionEffect(new PotionEffect(PotionEffectType.STRENGTH, 20 * 10, 1));
-        player.addPotionEffect(new PotionEffect(PotionEffectType.HASTE, 20 * 10, 1));
+        player.addPotionEffect(new PotionEffect(PotionEffectType.STRENGTH, 20 * 8, 2));
+        player.addPotionEffect(new PotionEffect(PotionEffectType.SPEED, 20 * 8, 0));
 
-        player.getWorld().playSound(player.getLocation(), Sound.ENTITY_ENDER_DRAGON_GROWL, 0.5f, 1.8f);
-        player.getWorld().spawnParticle(Particle.CRIT, player.getLocation().add(0, 1, 0), 40, 0.6, 0.6, 0.6, 0.15);
+        player.getWorld().playSound(player.getLocation(), Sound.ENTITY_IRON_GOLEM_ATTACK, 1f, 0.8f);
+        player.getWorld().spawnParticle(Particle.CRIT, player.getLocation().add(0, 1, 0), 30, 0.5, 0.5, 0.5, 0.1);
 
-        // Visual aura for duration
+        // Small AoE burst
+        for (Entity entity : player.getNearbyEntities(3.5, 2.5, 3.5)) {
+            if (entity instanceof LivingEntity living && entity != player && canDamage(player, living)) {
+                living.damage(6.0, player);
+            }
+        }
+
         new BukkitRunnable() {
             int ticks = 0;
             @Override
             public void run() {
-                if (ticks++ > 200 || !player.isOnline()) {
+                if (ticks++ > 160 || !player.isOnline()) {
                     cancel();
                     return;
                 }
-                player.getWorld().spawnParticle(Particle.SWEEP_ATTACK, player.getLocation().add(0, 1, 0), 2, 0.4, 0.4, 0.4, 0);
+                if (ticks % 10 == 0) {
+                    player.getWorld().spawnParticle(Particle.CRIT, player.getLocation().add(0, 1, 0), 5, 0.4, 0.4, 0.4, 0.05);
+                }
             }
-        }.runTaskTimer(plugin, 0L, 4L);
+        }.runTaskTimer(plugin, 0L, 1L);
 
         startCooldown(player);
-        player.sendActionBar(net.kyori.adventure.text.Component.text("§cWeapon Overdrive activated!"));
+        player.sendActionBar(net.kyori.adventure.text.Component.text("§cWeapon Overdrive!"));
     }
 }
