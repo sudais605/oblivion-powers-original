@@ -34,13 +34,12 @@ public class EventHorizon extends AbstractAbility {
 
             @Override
             public void run() {
-                if (ticks++ > 80) { // 4 seconds
-                    // Final crush
+                if (ticks++ > 80) {
                     center.getWorld().spawnParticle(Particle.EXPLOSION, center, 3);
                     center.getWorld().playSound(center, Sound.ENTITY_GENERIC_EXPLODE, 1.1f, 0.6f);
 
                     for (Entity entity : center.getWorld().getNearbyEntities(center, 5, 4, 5)) {
-                        if (entity instanceof LivingEntity living && entity != player) {
+                        if (entity instanceof LivingEntity living && entity != player && canDamage(player, living)) {
                             living.damage(14.0, player);
                         }
                     }
@@ -48,21 +47,18 @@ public class EventHorizon extends AbstractAbility {
                     return;
                 }
 
-                // Pull particles
                 for (int i = 0; i < 10; i++) {
                     double angle = Math.random() * Math.PI * 2;
                     double radius = 4.5;
                     Location p = center.clone().add(Math.cos(angle) * radius, Math.random() * 2, Math.sin(angle) * radius);
-                    Vector toCenter = center.toVector().subtract(p.toVector()).normalize().multiply(0.3);
                     p.getWorld().spawnParticle(Particle.PORTAL, p, 2, 0, 0, 0, 0);
                     p.getWorld().spawnParticle(Particle.DUST, p, 1, 0, 0, 0, 0,
                             new Particle.DustOptions(org.bukkit.Color.fromRGB(40, 0, 60), 1.2f));
                 }
 
-                // Pull entities
                 if (ticks % 4 == 0) {
                     for (Entity entity : center.getWorld().getNearbyEntities(center, 6, 4, 6)) {
-                        if (entity instanceof LivingEntity living && entity != player) {
+                        if (entity instanceof LivingEntity living && entity != player && canDamage(player, living)) {
                             Vector pull = center.toVector().subtract(living.getLocation().toVector()).normalize().multiply(0.45);
                             living.setVelocity(living.getVelocity().add(pull));
                             if (ticks % 12 == 0) {
