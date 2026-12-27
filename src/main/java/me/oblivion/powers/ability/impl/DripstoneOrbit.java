@@ -3,6 +3,7 @@ package me.oblivion.powers.ability.impl;
 import me.oblivion.powers.OblivionPowers;
 import me.oblivion.powers.ability.AbstractAbility;
 import me.oblivion.powers.oblivion.OblivionType;
+import me.oblivion.powers.util.TrustUtil;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.Particle;
@@ -19,7 +20,6 @@ import java.util.*;
 
 public class DripstoneOrbit extends AbstractAbility {
 
-    // Player UUID → list of orbiting armorstands
     private static final Map<UUID, List<ArmorStand>> activeOrbits = new HashMap<>();
     private static final Map<UUID, BukkitRunnable> orbitTasks = new HashMap<>();
 
@@ -31,11 +31,10 @@ public class DripstoneOrbit extends AbstractAbility {
 
     @Override
     public void activate(Player player) {
-        // Remove old orbit if exists
         clearOrbit(player);
 
         List<ArmorStand> dripstones = new ArrayList<>();
-        Location base = player.getLocation().add(0, 1.4, 0); // eye height level
+        Location base = player.getLocation().add(0, 1.4, 0);
 
         for (int i = 0; i < 5; i++) {
             double angle = Math.toRadians(i * 72);
@@ -55,7 +54,6 @@ public class DripstoneOrbit extends AbstractAbility {
         activeOrbits.put(player.getUniqueId(), dripstones);
         player.getWorld().playSound(player.getLocation(), Sound.BLOCK_DRIPSTONE_BLOCK_PLACE, 1f, 0.9f);
 
-        // Slow orbit task
         BukkitRunnable task = new BukkitRunnable() {
             double rotation = 0;
 
@@ -74,7 +72,7 @@ public class DripstoneOrbit extends AbstractAbility {
                     return;
                 }
 
-                rotation += 0.07; // slow orbit
+                rotation += 0.07;
                 Location center = player.getLocation().add(0, 1.4, 0);
 
                 for (int i = 0; i < list.size(); i++) {
@@ -91,7 +89,7 @@ public class DripstoneOrbit extends AbstractAbility {
         task.runTaskTimer(plugin, 0L, 1L);
         orbitTasks.put(player.getUniqueId(), task);
 
-        // Auto remove after 20 seconds if not used
+        // Auto remove after 20 seconds
         new BukkitRunnable() {
             @Override
             public void run() {
@@ -103,12 +101,10 @@ public class DripstoneOrbit extends AbstractAbility {
         player.sendActionBar(net.kyori.adventure.text.Component.text("§dDripstone Orbit ready! Left-click to shoot."));
     }
 
-    // Called from AbilityListener on left click
     public static void tryShoot(Player player) {
         List<ArmorStand> list = activeOrbits.get(player.getUniqueId());
         if (list == null || list.isEmpty()) return;
 
-        // Find the dripstone most aligned with player's look direction
         Location eye = player.getEyeLocation();
         Vector look = eye.getDirection().normalize();
 
@@ -125,18 +121,14 @@ public class DripstoneOrbit extends AbstractAbility {
             }
         }
 
-        if (best == null || bestDot < 0.82) { // must be reasonably aligned
-            return;
-        }
+        if (best == null || bestDot < 0.82) return;
 
-        // Shoot it
         Location start = best.getLocation().clone();
         Vector direction = look.clone().multiply(1.9);
 
         best.remove();
         list.remove(best);
 
-        // Projectile visual + damage
         new BukkitRunnable() {
             Location current = start.clone();
             int ticks = 0;
@@ -153,18 +145,15 @@ public class DripstoneOrbit extends AbstractAbility {
                 current.getWorld().spawnParticle(Particle.ITEM, current, 2, 0.05, 0.05, 0.05, 0.01,
                         new ItemStack(Material.POINTED_DRIPSTONE));
 
-                // Hit check
-                if (entity instanceof LivingEntity living && entity != player
-                    && me.oblivion.powers.util.TrustUtil.shouldDamage(player, living)) {
-                living.damage(9.5, player);
-                living.getWorld().playSound(living.getLocation(), Sound.BLOCK_DRIPSTONE_BLOCK_BREAK, 1f, 0.8f);
-                living.getWorld().spawnParticle(Particle.ITEM, living.getLocation().add(0, 1, 0), 15, 0.3, 0.4, 0.3, 0.08,
-            new ItemStack(Material.POINTED_DRIPSTONE));
-    cancel();
-    return;
-}
-}
-}
+                for (Entity entity : current.getWorld().getNearbyEntities(current, 1.1, 1.1, 1.1)) {
+                    if (entity instanceof LivingEntity living && entity != player
+                            && TrustUtil.shouldDamage(player, living)) {
+                        living.damage(9.5, player);
+                        living.getWorld().playSound(living.getLocation(), Sound.BLOCK_DRIPSTONE_BLOCK_BREAK, 1f, 0.8f);
+                        living.getWorld().spawnParticle(Particle.ITEM, living.getLocation().add(0, 1, 0), 15, 0.3, 0.4, 0.3, 0.08,
+                                new ItemStack(Material.POINTED_DRIPSTONE));
+                        cancel();
+                        return;
                     }
                 }
 
