@@ -3,6 +3,7 @@ package me.oblivion.powers.ability;
 import me.oblivion.powers.OblivionPowers;
 import me.oblivion.powers.data.PlayerData;
 import me.oblivion.powers.oblivion.OblivionType;
+import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 
 public abstract class AbstractAbility implements Ability {
@@ -89,13 +90,15 @@ public abstract class AbstractAbility implements Ability {
         }
 
         return true;
-        }
-
-        protected void startCooldown(Player player) {
-            PlayerData data = plugin.getPlayerDataManager().getPlayerData(player);
-            data.setCooldown(id, cooldownMillis);
     }
-}
-    protected boolean canDamage(Player owner, org.bukkit.entity.Entity target) {
+
+    protected void startCooldown(Player player) {
+        PlayerData data = plugin.getPlayerDataManager().getPlayerData(player);
+        data.setCooldown(id, cooldownMillis);
+    }
+
+    // Trust check
+    protected boolean canDamage(Player owner, Entity target) {
         return me.oblivion.powers.util.TrustUtil.shouldDamage(owner, target);
     }
+}
