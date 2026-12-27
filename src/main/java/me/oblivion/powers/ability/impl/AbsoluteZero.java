@@ -51,7 +51,9 @@ public class AbsoluteZero extends AbstractAbility {
                         if (entity instanceof LivingEntity living && entity != player) {
                             living.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, 40, 6));
                             living.addPotionEffect(new PotionEffect(PotionEffectType.MINING_FATIGUE, 40, 3));
-                            living.damage(3.5, player);
+                        if (canDamage(player, living)) {
+                            living.damage(something, player);
+}
                             living.getWorld().spawnParticle(Particle.SNOWFLAKE, living.getLocation().add(0, 1, 0), 8, 0.3, 0.4, 0.3, 0.02);
                         }
                     }
