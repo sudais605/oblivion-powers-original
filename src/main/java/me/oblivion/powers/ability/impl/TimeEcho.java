@@ -15,39 +15,38 @@ import java.util.UUID;
 
 public class TimeEcho extends AbstractAbility {
 
-    // Stores last position for each player
-    private static final Map<UUID, Location> lastPositions = new HashMap<>();
+    private static final Map<UUID, Location> savedLocations = new HashMap<>();
 
     public TimeEcho(OblivionPowers plugin) {
         super(plugin, "time_echo", "Time Echo",
-                "Return to your previously saved position",
-                OblivionType.TIME, 1, 55);
+                "Save a position and teleport back later",
+                OblivionType.TIME, 1, 40);
     }
 
     @Override
     public void activate(Player player) {
         UUID uuid = player.getUniqueId();
-        Location current = player.getLocation().clone();
 
-        if (!lastPositions.containsKey(uuid)) {
-            // First use - save current position
-            lastPositions.put(uuid, current);
-            player.sendActionBar(net.kyori.adventure.text.Component.text("§bPosition saved! Use again to return."));
-            player.getWorld().playSound(current, Sound.BLOCK_BEACON_ACTIVATE, 0.7f, 1.5f);
+        if (savedLocations.containsKey(uuid)) {
+            // Teleport back
+            Location loc = savedLocations.remove(uuid);
+            player.teleport(loc);
+            player.getWorld().playSound(loc, Sound.ENTITY_ENDERMAN_TELEPORT, 1f, 1.2f);
+            player.getWorld().spawnParticle(Particle.PORTAL, loc.add(0, 1, 0), 40, 0.5, 0.8, 0.5, 0.1);
+            player.sendActionBar(net.kyori.adventure.text.Component.text("§bTeleported back!"));
             startCooldown(player);
-            return;
+        } else {
+            // Save position
+            Location loc = player.getLocation().clone();
+            savedLocations.put(uuid, loc);
+            player.getWorld().playSound(loc, Sound.BLOCK_BEACON_ACTIVATE, 0.8f, 1.5f);
+            player.getWorld().spawnParticle(Particle.END_ROD, loc.add(0, 1, 0), 20, 0.3, 0.5, 0.3, 0.02);
+
+            String coords = String.format("%.0f, %.0f, %.0f", loc.getX(), loc.getY(), loc.getZ());
+            player.sendActionBar(net.kyori.adventure.text.Component.text("§bPosition saved: §f" + coords));
+
+            // Shorter cooldown for saving
+            plugin.getPlayerDataManager().getPlayerData(player).setCooldown(getId(), 8000); // 8 sec
         }
-
-        Location saved = lastPositions.get(uuid);
-        lastPositions.put(uuid, current); // Save new position for next time
-
-        // Visual effect
-        player.getWorld().spawnParticle(Particle.PORTAL, player.getLocation(), 40, 0.5, 1, 0.5, 0.1);
-        player.teleport(saved);
-        player.getWorld().spawnParticle(Particle.PORTAL, saved, 40, 0.5, 1, 0.5, 0.1);
-        player.getWorld().playSound(saved, Sound.ENTITY_ENDERMAN_TELEPORT, 1f, 0.8f);
-
-        startCooldown(player);
-        player.sendActionBar(net.kyori.adventure.text.Component.text("§bTime Echo!"));
     }
 }
