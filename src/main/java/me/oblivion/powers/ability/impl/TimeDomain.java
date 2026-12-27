@@ -33,12 +33,11 @@ public class TimeDomain extends AbstractAbility {
 
             @Override
             public void run() {
-                if (ticks++ > 120) { // 6 seconds
+                if (ticks++ > 120) {
                     cancel();
                     return;
                 }
 
-                // Domain particles
                 for (int i = 0; i < 12; i++) {
                     double angle = (ticks * 0.15) + (i * Math.PI / 6);
                     double x = Math.cos(angle) * 6.5;
@@ -50,7 +49,7 @@ public class TimeDomain extends AbstractAbility {
 
                 if (ticks % 10 == 0) {
                     for (Entity entity : center.getWorld().getNearbyEntities(center, 6.5, 4, 6.5)) {
-                        if (entity instanceof LivingEntity living && entity != player) {
+                        if (entity instanceof LivingEntity living && entity != player && canDamage(player, living)) {
                             living.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, 30, 4));
                             living.addPotionEffect(new PotionEffect(PotionEffectType.MINING_FATIGUE, 30, 2));
                         }
