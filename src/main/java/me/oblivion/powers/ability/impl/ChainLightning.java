@@ -31,10 +31,15 @@ public class ChainLightning extends AbstractAbility {
             return;
         }
 
+        if (!canDamage(player, start)) {
+            player.sendActionBar(net.kyori.adventure.text.Component.text("§cCannot damage trusted player!"));
+            return;
+        }
+
         List<LivingEntity> hit = new ArrayList<>();
         hit.add(start);
 
-        start.damage(11.0, player); // pehle 8 tha
+        start.damage(11.0, player);
         playEffect(start.getLocation());
 
         new BukkitRunnable() {
@@ -52,7 +57,7 @@ public class ChainLightning extends AbstractAbility {
                 double closest = 8.0;
 
                 for (Entity entity : current.getWorld().getNearbyEntities(current.getLocation(), 8, 4, 8)) {
-                    if (entity instanceof LivingEntity living && entity != player && !hit.contains(living)) {
+                    if (entity instanceof LivingEntity living && entity != player && !hit.contains(living) && canDamage(player, living)) {
                         double dist = living.getLocation().distance(current.getLocation());
                         if (dist < closest) {
                             closest = dist;
@@ -67,7 +72,7 @@ public class ChainLightning extends AbstractAbility {
                 }
 
                 drawLine(current.getLocation().add(0, 1, 0), next.getLocation().add(0, 1, 0));
-                next.damage(9.0 - jumps, player); // better damage
+                next.damage(9.0 - jumps, player);
                 playEffect(next.getLocation());
                 hit.add(next);
                 current = next;
