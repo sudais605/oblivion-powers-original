@@ -19,7 +19,7 @@ public class Dash extends AbstractAbility {
     @Override
     public void activate(Player player) {
         Location loc = player.getLocation();
-        Vector direction = loc.getDirection().normalize().multiply(2.4); // pehle 1.8 tha, ab tez
+        Vector direction = loc.getDirection().normalize().multiply(2.4);
         direction.setY(Math.max(0.18, direction.getY()));
 
         player.setVelocity(direction);
