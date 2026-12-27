@@ -89,11 +89,11 @@ public abstract class AbstractAbility implements Ability {
         }
 
         return true;
-    }
+        }
 
-    protected void startCooldown(Player player) {
-        PlayerData data = plugin.getPlayerDataManager().getPlayerData(player);
-        data.setCooldown(id, cooldownMillis);
+        protected void startCooldown(Player player) {
+            PlayerData data = plugin.getPlayerDataManager().getPlayerData(player);
+            data.setCooldown(id, cooldownMillis);
     }
 }
     protected boolean canDamage(Player owner, org.bukkit.entity.Entity target) {
