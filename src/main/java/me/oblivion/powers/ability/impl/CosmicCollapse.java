@@ -35,13 +35,12 @@ public class CosmicCollapse extends AbstractAbility {
             @Override
             public void run() {
                 if (ticks++ > 50) {
-                    // Final collapse
                     center.getWorld().spawnParticle(Particle.EXPLOSION, center, 5);
                     center.getWorld().spawnParticle(Particle.END_ROD, center, 50, 1.5, 1.5, 1.5, 0.1);
                     center.getWorld().playSound(center, Sound.ENTITY_GENERIC_EXPLODE, 1.3f, 0.5f);
 
                     for (Entity entity : center.getWorld().getNearbyEntities(center, 6, 5, 6)) {
-                        if (entity instanceof LivingEntity living && entity != player) {
+                        if (entity instanceof LivingEntity living && entity != player && canDamage(player, living)) {
                             living.damage(18.0, player);
                             Vector knock = living.getLocation().toVector().subtract(center.toVector()).normalize().multiply(-1.2).setY(0.5);
                             living.setVelocity(knock);
@@ -51,7 +50,6 @@ public class CosmicCollapse extends AbstractAbility {
                     return;
                 }
 
-                // Pull + particles
                 double radius = 6.0 - (ticks * 0.08);
                 for (int i = 0; i < 16; i++) {
                     double angle = (ticks * 0.3) + (i * Math.PI / 8);
@@ -63,7 +61,7 @@ public class CosmicCollapse extends AbstractAbility {
 
                 if (ticks % 5 == 0) {
                     for (Entity entity : center.getWorld().getNearbyEntities(center, 7, 4, 7)) {
-                        if (entity instanceof LivingEntity living && entity != player) {
+                        if (entity instanceof LivingEntity living && entity != player && canDamage(player, living)) {
                             Vector pull = center.toVector().subtract(living.getLocation().toVector()).normalize().multiply(0.4);
                             living.setVelocity(living.getVelocity().add(pull));
                         }
