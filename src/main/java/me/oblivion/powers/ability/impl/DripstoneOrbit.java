@@ -156,12 +156,14 @@ public class DripstoneOrbit extends AbstractAbility {
                 // Hit check
                 if (entity instanceof LivingEntity living && entity != player
                     && me.oblivion.powers.util.TrustUtil.shouldDamage(player, living)) {
-                    living.damage(9.5, player);
-                    living.getWorld().playSound(living.getLocation(), Sound.BLOCK_DRIPSTONE_BLOCK_BREAK, 1f, 0.8f);
-                    living.getWorld().spawnParticle(Particle.ITEM, living.getLocation().add(0, 1, 0), 15, 0.3, 0.4, 0.3, 0.08,
-                new ItemStack(Material.POINTED_DRIPSTONE));
-                    cancel();
-                    return;
+                living.damage(9.5, player);
+                living.getWorld().playSound(living.getLocation(), Sound.BLOCK_DRIPSTONE_BLOCK_BREAK, 1f, 0.8f);
+                living.getWorld().spawnParticle(Particle.ITEM, living.getLocation().add(0, 1, 0), 15, 0.3, 0.4, 0.3, 0.08,
+            new ItemStack(Material.POINTED_DRIPSTONE));
+    cancel();
+    return;
+}
+}
 }
                     }
                 }
