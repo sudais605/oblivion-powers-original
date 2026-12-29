@@ -52,6 +52,8 @@ public void onEnable() {
     TrustCommand trustCommand = new TrustCommand(this);
     getCommand("trust").setExecutor(trustCommand);
     getCommand("trust").setTabCompleter(trustCommand);
+    getCommand("oblivions").setExecutor(new me.oblivion.powers.command.OblivionCommand());
+    getCommand("obliviontasks").setExecutor(new me.oblivion.powers.command.TaskCommand());
 
     getLogger().info("=================================");
     getLogger().info("  OblivionPowers Enabled");
