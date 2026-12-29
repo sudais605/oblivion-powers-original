@@ -17,53 +17,45 @@ public class ElectricCage extends AbstractAbility {
 
     public ElectricCage(OblivionPowers plugin) {
         super(plugin, "lightning_electric_cage", "Electric Cage",
-                "Create an electric cage around the target and temporarily trap them",
-                OblivionType.LIGHTNING, 3, 65);
+                "Trap enemies in an electric cage",
+                OblivionType.LIGHTNING, 3, 55);
     }
 
     @Override
     public void activate(Player player) {
-        Entity targetEntity = player.getTargetEntity(10);
-
-        if (!(targetEntity instanceof LivingEntity target) || targetEntity == player) {
-            player.sendActionBar(net.kyori.adventure.text.Component.text("§cNo target found!"));
-            return;
-        }
-
-        Location center = target.getLocation();
-
-        // Trap effect
-        target.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, 20 * 4, 6));
-        target.addPotionEffect(new PotionEffect(PotionEffectType.JUMP_BOOST, 20 * 4, 128));
-        target.damage(5.0, player);
-
+        Location center = player.getLocation();
+        player.getWorld().playSound(center, Sound.BLOCK_BEACON_ACTIVATE, 0.9f, 1.4f);
         player.getWorld().playSound(center, Sound.ENTITY_LIGHTNING_BOLT_THUNDER, 0.6f, 1.6f);
 
-        // Cage visual for 4 seconds
         new BukkitRunnable() {
             int ticks = 0;
 
             @Override
             public void run() {
-                if (ticks++ > 80 || !target.isValid()) {
+                if (ticks++ > 80) {
                     cancel();
                     return;
                 }
 
-                Location loc = target.getLocation().add(0, 1, 0);
+                // Cage particles
+                for (int i = 0; i < 16; i++) {
+                    double angle = (ticks * 0.15) + (i * Math.PI / 8);
+                    double radius = 4.5;
+                    Location p = center.clone().add(Math.cos(angle) * radius, 0.3 + Math.random() * 2.2, Math.sin(angle) * radius);
+                    p.getWorld().spawnParticle(Particle.ELECTRIC_SPARK, p, 1, 0, 0, 0, 0);
+                }
 
-                // Circle particles
-                for (int i = 0; i < 12; i++) {
-                    double angle = (i * 30) * Math.PI / 180;
-                    double x = Math.cos(angle) * 1.3;
-                    double z = Math.sin(angle) * 1.3;
-                    loc.getWorld().spawnParticle(Particle.ELECTRIC_SPARK,
-                            loc.clone().add(x, 0, z), 1, 0, 0, 0, 0);
-                    loc.getWorld().spawnParticle(Particle.ELECTRIC_SPARK,
-                            loc.clone().add(x, 1.2, z), 1, 0, 0, 0, 0);
+                if (ticks % 8 == 0) {
+                    for (Entity entity : center.getWorld().getNearbyEntities(center, 4.5, 3, 4.5)) {
+                        if (entity instanceof LivingEntity living && entity != player && canDamage(player, living)) {
+                            living.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, 30, 3));
+                            living.damage(2.5, player);
+                            living.getWorld().spawnParticle(Particle.ELECTRIC_SPARK, living.getLocation().add(0, 1, 0), 8, 0.3, 0.4, 0.3, 0.05);
+                        }
+                    }
                 }
             }
-        }.runTaskTimer(plugin, 0L, 2L);
+        }.runTaskTimer(plugin, 0L, 1L);
 
         startCooldown(player);
         player.sendActionBar(net.kyori.adventure.text.Component.text("§eElectric Cage!"));
