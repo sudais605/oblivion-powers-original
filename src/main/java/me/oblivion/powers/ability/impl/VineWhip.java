@@ -35,7 +35,7 @@ public class VineWhip extends AbstractAbility {
 
         Location checkLoc = player.getLocation().add(direction.multiply(4.5));
         for (Entity entity : player.getWorld().getNearbyEntities(checkLoc, 3.8, 2.5, 3.8)) {
-            if (entity instanceof LivingEntity living && entity != player) {
+            if (entity instanceof LivingEntity living && entity != player && canDamage(player, living)) {
                 living.damage(7.0, player);
                 Vector knock = direction.clone().multiply(1.2).setY(0.35);
                 living.setVelocity(knock);
@@ -49,7 +49,9 @@ public class VineWhip extends AbstractAbility {
                             cancel();
                             return;
                         }
-                        living.damage(1.8, player);
+                        if (canDamage(player, living)) {
+                            living.damage(1.8, player);
+                        }
                         living.getWorld().spawnParticle(Particle.HAPPY_VILLAGER, living.getLocation().add(0, 1, 0), 4, 0.3, 0.4, 0.3, 0);
                     }
                 }.runTaskTimer(plugin, 20L, 20L);
