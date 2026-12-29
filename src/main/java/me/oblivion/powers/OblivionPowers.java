@@ -35,6 +35,8 @@ public void onEnable() {
 
     new me.oblivion.powers.aura.AuraManager(this);
 
+    new me.oblivion.powers.passive.PassiveManager(this);
+
     // Abilities
     AbilityRegistry.registerAll(this);
     getServer().getPluginManager().registerEvents(new AbilityListener(this), this);
