@@ -3,7 +3,6 @@ package me.oblivion.powers.ability.impl;
 import me.oblivion.powers.OblivionPowers;
 import me.oblivion.powers.ability.AbstractAbility;
 import me.oblivion.powers.oblivion.OblivionType;
-import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.Particle;
 import org.bukkit.Sound;
@@ -16,33 +15,31 @@ public class GalaxyBeam extends AbstractAbility {
 
     public GalaxyBeam(OblivionPowers plugin) {
         super(plugin, "universe_galaxy_beam", "Galaxy Beam",
-                "Fire a cosmic beam at an enemy",
-                OblivionType.UNIVERSE, 1, 40);
+                "Fire a powerful cosmic beam",
+                OblivionType.UNIVERSE, 1, 35);
     }
 
     @Override
     public void activate(Player player) {
         Location eye = player.getEyeLocation();
-        Vector dir = eye.getDirection().normalize();
+        Vector direction = eye.getDirection().normalize();
 
-        for (int i = 1; i <= 18; i++) {
-            Location point = eye.clone().add(dir.clone().multiply(i * 0.9));
-            point.getWorld().spawnParticle(Particle.DUST, point, 2, 0.05, 0.05, 0.05, 0,
-                    new Particle.DustOptions(Color.fromRGB(120, 40, 255), 1.2f));
-            point.getWorld().spawnParticle(Particle.END_ROD, point, 1, 0, 0, 0, 0);
-        }
+        player.getWorld().playSound(player.getLocation(), Sound.ENTITY_WARDEN_SONIC_BOOM, 0.7f, 1.4f);
 
-        Location end = eye.clone().add(dir.multiply(16));
-        for (Entity entity : player.getWorld().getNearbyEntities(end, 2.8, 2.5, 2.8)) {
-            if (entity instanceof LivingEntity living && entity != player) {
-                living.damage(9.5, player);
+        for (int i = 1; i <= 15; i++) {
+            Location point = eye.clone().add(direction.clone().multiply(i * 1.1));
+            point.getWorld().spawnParticle(Particle.END_ROD, point, 2, 0.05, 0.05, 0.05, 0.01);
+            point.getWorld().spawnParticle(Particle.DUST, point, 1, 0.05, 0.05, 0.05, 0,
+                    new Particle.DustOptions(org.bukkit.Color.fromRGB(120, 40, 220), 1.2f));
+
+            for (Entity entity : point.getWorld().getNearbyEntities(point, 1.0, 1.0, 1.0)) {
+                if (entity instanceof LivingEntity living && entity != player && canDamage(player, living)) {
+                    living.damage(9.0, player);
+                }
             }
         }
 
-        player.getWorld().playSound(eye, Sound.ENTITY_EVOKER_CAST_SPELL, 1f, 0.7f);
-        player.getWorld().playSound(eye, Sound.ENTITY_ILLUSIONER_CAST_SPELL, 0.8f, 1.3f);
-
         startCooldown(player);
-        player.sendActionBar(net.kyori.adventure.text.Component.text("§dGalaxy Beam!"));
+        player.sendActionBar(net.kyori.adventure.text.Component.text("§5Galaxy Beam!"));
     }
 }
