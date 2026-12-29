@@ -43,6 +43,7 @@ public void onEnable() {
     getServer().getPluginManager().registerEvents(new ProtectionListener(), this);
     getServer().getPluginManager().registerEvents(new DeathListener(this), this);
     getServer().getPluginManager().registerEvents(new SpecialItemListener(this), this);
+    getServer().getPluginManager().registerEvents(new me.oblivion.powers.listener.TaskListener(this), this);
 
     // Commands
     AdminCommand adminCommand = new AdminCommand(this);
