@@ -32,3 +32,11 @@ permissions:
   trust:
     description: Manage trusted players
     usage: /trust <add|remove|list> [player]
+
+  oblivions:
+    description: Open your Oblivion GUI
+    usage: /oblivions
+    
+  obliviontasks:
+    description: Open your Tasks GUI
+    usage: /obliviontasks
