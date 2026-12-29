@@ -17,16 +17,15 @@ public class Blizzard extends AbstractAbility {
 
     public Blizzard(OblivionPowers plugin) {
         super(plugin, "frost_blizzard", "Blizzard",
-                "Create a snowstorm that slows and damages enemies",
-                OblivionType.FROST, 3, 80);
+                "Create a freezing storm around you",
+                OblivionType.FROST, 3, 55);
     }
 
     @Override
     public void activate(Player player) {
         Location center = player.getLocation();
-
-        player.getWorld().playSound(center, Sound.ENTITY_LIGHTNING_BOLT_THUNDER, 0.4f, 1.8f);
-        player.getWorld().playSound(center, Sound.WEATHER_RAIN, 1f, 0.5f);
+        player.getWorld().playSound(center, Sound.ENTITY_PLAYER_HURT_FREEZE, 1f, 0.6f);
+        player.getWorld().playSound(center, Sound.WEATHER_RAIN_ABOVE, 0.8f, 0.5f);
 
         new BukkitRunnable() {
             int ticks = 0;
@@ -38,22 +37,18 @@ public class Blizzard extends AbstractAbility {
                     return;
                 }
 
-                // Snow particles
-                for (int i = 0; i < 18; i++) {
+                for (int i = 0; i < 20; i++) {
                     double angle = Math.random() * Math.PI * 2;
-                    double radius = Math.random() * 7;
-                    double x = Math.cos(angle) * radius;
-                    double z = Math.sin(angle) * radius;
-                    Location particleLoc = center.clone().add(x, 0.2 + Math.random() * 3, z);
-                    particleLoc.getWorld().spawnParticle(Particle.SNOWFLAKE, particleLoc, 1, 0, 0, 0, 0);
+                    double radius = Math.random() * 6.5;
+                    Location p = center.clone().add(Math.cos(angle) * radius, Math.random() * 3, Math.sin(angle) * radius);
+                    p.getWorld().spawnParticle(Particle.SNOWFLAKE, p, 2, 0.1, 0.1, 0.1, 0.02);
                 }
 
-                // Damage + slow every 10 ticks
                 if (ticks % 10 == 0) {
-                    for (Entity entity : center.getWorld().getNearbyEntities(center, 7, 4, 7)) {
-                        if (entity instanceof LivingEntity living && entity != player) {
-                            living.damage(2.5, player);
+                    for (Entity entity : center.getWorld().getNearbyEntities(center, 6.5, 4, 6.5)) {
+                        if (entity instanceof LivingEntity living && entity != player && canDamage(player, living)) {
                             living.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, 30, 2));
+                            living.damage(2.5, player);
                         }
                     }
                 }
