@@ -1,4 +1,4 @@
-vpackage me.oblivion.powers.passive;
+package me.oblivion.powers.passive;
 
 import me.oblivion.powers.OblivionPowers;
 import me.oblivion.powers.data.PlayerData;
