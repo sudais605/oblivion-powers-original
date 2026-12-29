@@ -3,6 +3,7 @@ package me.oblivion.powers.ability.impl;
 import me.oblivion.powers.OblivionPowers;
 import me.oblivion.powers.ability.AbstractAbility;
 import me.oblivion.powers.oblivion.OblivionType;
+import org.bukkit.Location;
 import org.bukkit.Particle;
 import org.bukkit.Sound;
 import org.bukkit.attribute.Attribute;
@@ -14,31 +15,37 @@ public class BloodDrain extends AbstractAbility {
 
     public BloodDrain(OblivionPowers plugin) {
         super(plugin, "blood_drain", "Blood Drain",
-                "Damage an enemy and recover a limited amount of health",
-                OblivionType.BLOOD, 2, 55);
+                "Drain health from an enemy",
+                OblivionType.BLOOD, 2, 40);
     }
 
     @Override
     public void activate(Player player) {
-        Entity targetEntity = player.getTargetEntity(8);
+        Entity targetEntity = player.getTargetEntity(10);
 
         if (!(targetEntity instanceof LivingEntity target) || targetEntity == player) {
             player.sendActionBar(net.kyori.adventure.text.Component.text("§cNo target found!"));
             return;
         }
 
-        target.damage(8.0, player);
+        if (!canDamage(player, target)) {
+            player.sendActionBar(net.kyori.adventure.text.Component.text("§cCannot damage trusted player!"));
+            return;
+        }
+
+        double damage = 8.0;
+        target.damage(damage, player);
 
         double max = player.getAttribute(Attribute.MAX_HEALTH).getValue();
-        double newHealth = Math.min(max, player.getHealth() + 5.0);
-        player.setHealth(newHealth);
+        player.setHealth(Math.min(max, player.getHealth() + damage * 0.6));
 
-        target.getWorld().spawnParticle(Particle.DUST, target.getLocation().add(0, 1, 0), 25, 0.4, 0.5, 0.4, 0,
-                new Particle.DustOptions(org.bukkit.Color.RED, 1.2f));
-        player.getWorld().spawnParticle(Particle.HEART, player.getLocation().add(0, 1.3, 0), 5, 0.3, 0.3, 0.3, 0);
-        target.getWorld().playSound(target.getLocation(), Sound.ENTITY_GENERIC_DRINK, 1f, 0.6f);
+        Location loc = target.getLocation().add(0, 1, 0);
+        loc.getWorld().playSound(loc, Sound.ENTITY_WITHER_HURT, 0.8f, 0.9f);
+        loc.getWorld().spawnParticle(Particle.DUST, loc, 20, 0.4, 0.5, 0.4, 0,
+                new Particle.DustOptions(org.bukkit.Color.fromRGB(160, 0, 20), 1.2f));
+        player.getWorld().spawnParticle(Particle.HEART, player.getLocation().add(0, 1.5, 0), 5, 0.3, 0.3, 0.3, 0);
 
         startCooldown(player);
-        player.sendActionBar(net.kyori.adventure.text.Component.text("§cBlood Drain!"));
+        player.sendActionBar(net.kyori.adventure.text.Component.text("§4Blood Drain!"));
     }
 }
