@@ -32,9 +32,14 @@ public class NatureRoots extends AbstractAbility {
             return;
         }
 
+        if (!canDamage(player, target)) {
+            player.sendActionBar(net.kyori.adventure.text.Component.text("§cCannot damage trusted player!"));
+            return;
+        }
+
         target.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, 20 * 3, 6));
         target.addPotionEffect(new PotionEffect(PotionEffectType.JUMP_BOOST, 20 * 3, 128));
-        target.damage(8.0, player); // pehle 5 tha
+        target.damage(8.0, player);
 
         Location loc = target.getLocation();
         loc.getWorld().playSound(loc, Sound.BLOCK_GRASS_BREAK, 1f, 0.6f);
