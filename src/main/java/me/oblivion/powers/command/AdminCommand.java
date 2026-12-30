@@ -238,4 +238,18 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
                 .filter(s -> s.toLowerCase().startsWith(args[args.length - 1].toLowerCase()))
                 .collect(Collectors.toList());
     }
+
+    case "ceremony" -> {
+    if (args.length < 2) {
+        sender.sendMessage("§cUsage: /oblivionadmin ceremony <player>");
+        return true;
+    }
+        
+    Player target = Bukkit.getPlayerExact(args[1]);
+    if (target == null) {
+        sender.sendMessage("§cPlayer not found.");
+        return true;
+    }
+    plugin.getCeremonyManager().startCeremony(target);
+    sender.sendMessage("§aStarted ceremony for " + target.getName());
 }
