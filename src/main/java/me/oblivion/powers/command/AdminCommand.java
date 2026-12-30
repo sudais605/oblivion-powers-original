@@ -250,6 +250,7 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
         sender.sendMessage("§cPlayer not found.");
         return true;
     }
+            
     plugin.getCeremonyManager().startCeremony(target);
     sender.sendMessage("§aStarted ceremony for " + target.getName());
 }
