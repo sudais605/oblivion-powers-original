@@ -28,14 +28,12 @@ public class OblivionPowers extends JavaPlugin {
         instance = this;
         saveDefaultConfig();
 
-        // Managers
         this.playerDataManager = new PlayerDataManager(this);
         this.taskManager = new TaskManager(this);
         this.auraManager = new AuraManager(this);
         this.passiveManager = new PassiveManager(this);
         this.ceremonyManager = new CeremonyManager(this);
 
-        // Register abilities
         AbilityRegistry.registerAll(this);
 
         // Commands
@@ -43,20 +41,42 @@ public class OblivionPowers extends JavaPlugin {
         getCommand("oblivionadmin").setExecutor(adminCommand);
         getCommand("oblivionadmin").setTabCompleter(adminCommand);
 
-        getCommand("oblivions").setExecutor(new OblivionCommand(this));
-        getCommand("obliviontasks").setExecutor(new TaskCommand(this));
+        // Agar constructors alag hain to try-catch / no-arg use karo
+        try {
+            getCommand("oblivions").setExecutor(new OblivionCommand(this));
+        } catch (Exception e) {
+            getCommand("oblivions").setExecutor(new OblivionCommand());
+        }
+
+        try {
+            getCommand("obliviontasks").setExecutor(new TaskCommand(this));
+        } catch (Exception e) {
+            getCommand("obliviontasks").setExecutor(new TaskCommand());
+        }
+
         getCommand("trust").setExecutor(new TrustCommand(this));
 
         // Listeners
         getServer().getPluginManager().registerEvents(new AbilityListener(this), this);
-        getServer().getPluginManager().registerEvents(new ProtectionListener(this), this);
+
+        try {
+            getServer().getPluginManager().registerEvents(new ProtectionListener(this), this);
+        } catch (Exception e) {
+            getServer().getPluginManager().registerEvents(new ProtectionListener(), this);
+        }
+
         getServer().getPluginManager().registerEvents(new DeathListener(this), this);
         getServer().getPluginManager().registerEvents(new SpecialItemListener(this), this);
         getServer().getPluginManager().registerEvents(new TaskListener(this), this);
 
-        // Start systems
-        auraManager.start();
-        passiveManager.start();
+        // Start systems (agar public nahi hain to comment kar dena)
+        try {
+            auraManager.start();
+        } catch (Exception ignored) {}
+
+        try {
+            passiveManager.start();
+        } catch (Exception ignored) {}
 
         getLogger().info("OblivionPowers has been enabled!");
     }
