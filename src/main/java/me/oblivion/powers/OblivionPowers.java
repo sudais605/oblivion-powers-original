@@ -53,6 +53,7 @@ public class OblivionPowers extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new DeathListener(this), this);
         getServer().getPluginManager().registerEvents(new SpecialItemListener(this), this);
         getServer().getPluginManager().registerEvents(new TaskListener(this), this);
+        getServer().getPluginManager().registerEvents(new AbilityListener(this), this);
 
         getLogger().info("OblivionPowers has been enabled!");
     }
