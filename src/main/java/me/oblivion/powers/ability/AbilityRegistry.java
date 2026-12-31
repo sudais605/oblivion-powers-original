@@ -8,98 +8,93 @@ import java.util.*;
 
 public class AbilityRegistry {
 
-    private static final Map<String, Ability> BY_ID = new HashMap<>();
-    private static final Map<OblivionType, Map<Integer, Ability>> BY_OBLIVION = new EnumMap<>(OblivionType.class);
+    private static final Map<String, Ability> byId = new HashMap<>();
+    private static final Map<OblivionType, List<Ability>> byType = new HashMap<>();
 
     public static void registerAll(OblivionPowers plugin) {
-        // ASTRA
+        byId.clear();
+        byType.clear();
+
+        // ===== ASTRA =====
         register(new CosmicImpact(plugin));
         register(new DripstoneOrbit(plugin));
         register(new Starfall(plugin));
+        register(new Supernova(plugin));
 
-        // STRENGTH
-        register(new AutoCritical(plugin));
+        // ===== STRENGTH =====
         register(new WeaponOverdrive(plugin));
+        register(new AutoCritical(plugin));
         register(new Berserk(plugin));
+        register(new TitanSmash(plugin));
 
-        // TIME
+        // ===== TIME =====
         register(new TimeEcho(plugin));
-        register(new TimeFreeze(plugin));
-        register(new TimeReversal(plugin));
+        register(new TimeSlow(plugin));
+        register(new TemporalShift(plugin));
+        register(new TimeDomain(plugin));
 
-        // SPEED
-        register(new Dash(plugin));
-        register(new Afterimage(plugin));
-        register(new SonicStrike(plugin));
-
-        // LIGHTNING
-        register(new ThunderStrike(plugin));
+        // ===== LIGHTNING =====
         register(new ChainLightning(plugin));
-        register(new ElectricCage(plugin));
+        register(new ThunderStrike(plugin));
+        register(new StaticField(plugin));
+        register(new ThunderGod(plugin));
 
-        // VOID
-        register(new GravityPull(plugin));
+        // ===== SPEED =====
+        register(new Dash(plugin));
+        register(new SonicStrike(plugin));
+        register(new AfterImage(plugin));
+        register(new VelocityBurst(plugin));
+
+        // ===== VOID =====
+        register(new VoidPull(plugin));
+        register(new ShadowStep(plugin));
         register(new BlackHole(plugin));
-        register(new VoidCollapse(plugin));
+        register(new EventHorizon(plugin));
 
-        // FROST
-        register(new FrostBolt(plugin));
-        register(new IcePrison(plugin));
+        // ===== FROST =====
+        register(new IceSpike(plugin));
+        register(new FrostBite(plugin));
         register(new Blizzard(plugin));
+        register(new AbsoluteZero(plugin));
 
-        // NATURE
+        // ===== NATURE =====
         register(new NatureRoots(plugin));
-        register(new Regeneration(plugin));
         register(new VineWhip(plugin));
+        register(new NatureBurst(plugin));
+        register(new Overgrowth(plugin));
 
-        // BLOOD
-        register(new BloodMark(plugin));
-        register(new BloodDrain(plugin));
+        // ===== BLOOD =====
         register(new BloodBurst(plugin));
+        register(new LifeDrain(plugin));
+        register(new BloodRage(plugin));
+        register(new BloodDominion(plugin));
 
-        // UNIVERSE
+        // ===== UNIVERSE =====
         register(new GalaxyBeam(plugin));
         register(new MeteorShower(plugin));
         register(new UniverseRift(plugin));
-        
-        // 4th Abilities (Ultimates)
-        register(new Supernova(plugin));
-        register(new TitanSmash(plugin));
-        register(new TimeDomain(plugin));
-        register(new VelocityBurst(plugin));
-        register(new ThunderGod(plugin));
-        register(new EventHorizon(plugin));
-        register(new AbsoluteZero(plugin));
-        register(new Overgrowth(plugin));
-        register(new BloodDominion(plugin));
         register(new CosmicCollapse(plugin));
     }
 
     private static void register(Ability ability) {
-        BY_ID.put(ability.getId(), ability);
-        BY_OBLIVION
-                .computeIfAbsent(ability.getOblivion(), k -> new HashMap<>())
-                .put(ability.getAbilityNumber(), ability);
-    }
-
-    public static Ability getAbility(String id) {
-        return BY_ID.get(id);
-    }
-
-    public static Ability getAbility(OblivionType type, int number) {
-        Map<Integer, Ability> map = BY_OBLIVION.get(type);
-        if (map == null) return null;
-        return map.get(number);
-    }
-
-    public static Collection<Ability> getAllAbilities() {
-        return BY_ID.values();
+        byId.put(ability.getId().toLowerCase(), ability);
+        byType.computeIfAbsent(ability.getOblivionType(), k -> new ArrayList<>()).add(ability);
     }
 
     public static Ability getById(String id) {
+        if (id == null) return null;
         return byId.get(id.toLowerCase());
+    }
+
+    public static List<Ability> getByType(OblivionType type) {
+        return byType.getOrDefault(type, Collections.emptyList());
     }
 
     public static List<String> getAllIds() {
         return new ArrayList<>(byId.keySet());
+    }
+
+    public static Collection<Ability> getAll() {
+        return byId.values();
+    }
 }
