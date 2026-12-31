@@ -54,9 +54,6 @@ public class OblivionPowers extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new SpecialItemListener(this), this);
         getServer().getPluginManager().registerEvents(new TaskListener(this), this);
 
-        // AbilityListener ko temporarily hata diya hai kyunki class nahi mil rahi
-        // Baad me package check karke add karenge
-
         getLogger().info("OblivionPowers has been enabled!");
     }
 
