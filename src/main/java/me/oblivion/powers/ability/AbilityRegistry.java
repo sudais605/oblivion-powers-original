@@ -96,3 +96,11 @@ public class AbilityRegistry {
         return BY_ID.values();
     }
 }
+
+    public static Ability getById(String id) {
+        return byId.get(id.toLowerCase());
+}
+
+    public static List<String> getAllIds() {
+        return new ArrayList<>(byId.keySet());
+}
