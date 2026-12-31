@@ -1,85 +1,76 @@
 package me.oblivion.powers;
 
-import me.oblivion.powers.ability.AbilityListener;
 import me.oblivion.powers.ability.AbilityRegistry;
-import me.oblivion.powers.command.TrustCommand;
+import me.oblivion.powers.aura.AuraManager;
+import me.oblivion.powers.ceremony.CeremonyManager;
 import me.oblivion.powers.command.AdminCommand;
-import me.oblivion.powers.config.ConfigManager;
+import me.oblivion.powers.command.OblivionCommand;
+import me.oblivion.powers.command.TaskCommand;
+import me.oblivion.powers.command.TrustCommand;
 import me.oblivion.powers.data.PlayerDataManager;
-import me.oblivion.powers.listener.DeathListener;
-import me.oblivion.powers.listener.ProtectionListener;
-import me.oblivion.powers.listener.SpecialItemListener;
+import me.oblivion.powers.listener.*;
+import me.oblivion.powers.passive.PassiveManager;
 import me.oblivion.powers.task.TaskManager;
 import org.bukkit.plugin.java.JavaPlugin;
 
-public final class OblivionPowers extends JavaPlugin {
+public class OblivionPowers extends JavaPlugin {
 
     private static OblivionPowers instance;
 
-    private ConfigManager configManager;
     private PlayerDataManager playerDataManager;
     private TaskManager taskManager;
+    private AuraManager auraManager;
+    private PassiveManager passiveManager;
+    private CeremonyManager ceremonyManager;
 
     @Override
-public void onEnable() {
-    instance = this;
+    public void onEnable() {
+        instance = this;
+        saveDefaultConfig();
 
-    saveDefaultConfig();
-    this.configManager = new ConfigManager(this);
-    this.configManager.load();
+        // Managers
+        this.playerDataManager = new PlayerDataManager(this);
+        this.taskManager = new TaskManager(this);
+        this.auraManager = new AuraManager(this);
+        this.passiveManager = new PassiveManager(this);
+        this.ceremonyManager = new CeremonyManager(this);
 
-    this.playerDataManager = new PlayerDataManager(this);
-    this.playerDataManager.loadOnlinePlayers();
+        // Register abilities
+        AbilityRegistry.registerAll(this);
 
-    this.taskManager = new TaskManager(this);
+        // Commands
+        AdminCommand adminCommand = new AdminCommand(this);
+        getCommand("oblivionadmin").setExecutor(adminCommand);
+        getCommand("oblivionadmin").setTabCompleter(adminCommand);
 
-    new me.oblivion.powers.aura.AuraManager(this);
+        getCommand("oblivions").setExecutor(new OblivionCommand(this));
+        getCommand("obliviontasks").setExecutor(new TaskCommand(this));
+        getCommand("trust").setExecutor(new TrustCommand(this));
 
-    new me.oblivion.powers.passive.PassiveManager(this);
+        // Listeners
+        getServer().getPluginManager().registerEvents(new AbilityListener(this), this);
+        getServer().getPluginManager().registerEvents(new ProtectionListener(this), this);
+        getServer().getPluginManager().registerEvents(new DeathListener(this), this);
+        getServer().getPluginManager().registerEvents(new SpecialItemListener(this), this);
+        getServer().getPluginManager().registerEvents(new TaskListener(this), this);
 
-    // Abilities
-    AbilityRegistry.registerAll(this);
-    getServer().getPluginManager().registerEvents(new AbilityListener(this), this);
+        // Start systems
+        auraManager.start();
+        passiveManager.start();
 
-    // Protection + Death + Special Items
-    getServer().getPluginManager().registerEvents(new ProtectionListener(), this);
-    getServer().getPluginManager().registerEvents(new DeathListener(this), this);
-    getServer().getPluginManager().registerEvents(new SpecialItemListener(this), this);
-    getServer().getPluginManager().registerEvents(new me.oblivion.powers.listener.TaskListener(this), this);
-
-    // Commands
-    AdminCommand adminCommand = new AdminCommand(this);
-    getCommand("oblivionadmin").setExecutor(adminCommand);
-    getCommand("oblivionadmin").setTabCompleter(adminCommand);
-
-    TrustCommand trustCommand = new TrustCommand(this);
-    getCommand("trust").setExecutor(trustCommand);
-    getCommand("trust").setTabCompleter(trustCommand);
-    getCommand("oblivions").setExecutor(new me.oblivion.powers.command.OblivionCommand());
-    getCommand("obliviontasks").setExecutor(new me.oblivion.powers.command.TaskCommand());
-    getCommand("oblivionadmin").setExecutor(new AdminCommand(this));
-    getCommand("oblivionadmin").setTabCompleter(new AdminCommand(this));
-
-    getLogger().info("=================================");
-    getLogger().info("  OblivionPowers Enabled");
-    getLogger().info("  Version: " + getDescription().getVersion());
-    getLogger().info("=================================");
-}
+        getLogger().info("OblivionPowers has been enabled!");
+    }
 
     @Override
     public void onDisable() {
         if (playerDataManager != null) {
             playerDataManager.saveAll();
         }
-        getLogger().info("OblivionPowers disabled. Data saved.");
+        getLogger().info("OblivionPowers has been disabled!");
     }
 
     public static OblivionPowers getInstance() {
         return instance;
-    }
-
-    public ConfigManager getConfigManager() {
-        return configManager;
     }
 
     public PlayerDataManager getPlayerDataManager() {
@@ -88,5 +79,17 @@ public void onEnable() {
 
     public TaskManager getTaskManager() {
         return taskManager;
+    }
+
+    public AuraManager getAuraManager() {
+        return auraManager;
+    }
+
+    public PassiveManager getPassiveManager() {
+        return passiveManager;
+    }
+
+    public CeremonyManager getCeremonyManager() {
+        return ceremonyManager;
     }
 }
