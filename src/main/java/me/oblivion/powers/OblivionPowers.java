@@ -15,6 +15,7 @@ import me.oblivion.powers.listener.TaskListener;
 import me.oblivion.powers.passive.PassiveManager;
 import me.oblivion.powers.task.TaskManager;
 import org.bukkit.plugin.java.JavaPlugin;
+import me.oblivion.powers.listener.AbilityListener;
 
 public class OblivionPowers extends JavaPlugin {
 
